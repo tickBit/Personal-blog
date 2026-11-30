@@ -28,7 +28,7 @@ describe("PostList", () => {
       />,
     );
 
-    expect(screen.getByText("No posts yet. Write something.")).toBeVisible();
+    expect(screen.getByText("No posts.")).toBeVisible();
   });
 
   it("opens the selected post", async () => {

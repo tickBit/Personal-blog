@@ -91,7 +91,7 @@ describe("App", () => {
     );
 
     expect(await screen.findByText("Could not fetch the posts.")).toBeVisible();
-    expect(screen.getByText("No posts yet. Write something.")).toBeVisible();
+    expect(screen.getByText("No posts.")).toBeVisible();
   });
 
   it("shows an invalid-credentials error after an unauthorized login", async () => {
