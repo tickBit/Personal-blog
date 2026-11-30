@@ -37,7 +37,7 @@ export function GuestProvider({ children }: PropsWithChildren) {
   const [isAnswered, setIsAnswered] = useState<boolean>(false);
   
   useEffect(() => {
-    console.log("effect")
+
     if (guestId !== null) {
         setHasAgreed(true);
         setIsAnswered(true);
