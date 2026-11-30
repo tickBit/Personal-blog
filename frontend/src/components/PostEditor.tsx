@@ -45,7 +45,6 @@ export default function PostEditor({ post, page, onSave, onCancel }: Props) {
     if (!validate()) return { data: HttpStatusCode.BadRequest };
 
     const response = await postService.postNew(page, newPost);
-    console.log(response);
 
     if (typeof(response) === "number") {
       return { data: response };
@@ -68,12 +67,10 @@ export default function PostEditor({ post, page, onSave, onCancel }: Props) {
       tags,
       coverImage: coverImage ?? "",
     };
-    console.log(newPost);
 
     const result = isEditing ? await save(post!.id, newPost, page) : await postNew(newPost, page);
 
     if (typeof(result.data) === "number") {
-      console.log("Error code:", result.data);
       return result.data;
     }
 
