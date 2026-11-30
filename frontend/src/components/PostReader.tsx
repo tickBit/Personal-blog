@@ -1,10 +1,9 @@
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Post } from "../types";
 import { authService } from "@/services/authService";
 import Dialog from "./Dialog";
 import { useGuestAuth, STORAGE_KEY } from "@/context/GuestContext";
 import Banner from "./Banner";
-import { postService } from "@/services/postService";
 interface Props {
   post: Post;
   onEdit?: () => void;
@@ -64,11 +63,9 @@ export default function PostReader({
 
   const getAmountEmojis = async(index: number) => {
     const response = await onGetEmojiAmounts(post.id);
-    console.log(response);
             
     if (typeof response === 'object') {
       setSelectedEmoji(index);
-      console.log(response[selectedEmoji!]);
       setValues(response);
       return response[selectedEmoji!];
     }
@@ -105,7 +102,7 @@ export default function PostReader({
       setLastIndex(emojiList.indexOf(emoji));
       post.emojies[lastIndex!]++;
     } else {
-      console.log("Virhe")
+      setIsReacted(false);
     }  
   };
   
@@ -127,11 +124,8 @@ export default function PostReader({
           for (let i: number = 0; i < values.length; i++) {
             post.emojies[i] = values[i] / maxValue;
           }
-          
-          console.log("new emoji values", post.emojies);
         }
       }
-      console.log(response);
     }  
   }
   
