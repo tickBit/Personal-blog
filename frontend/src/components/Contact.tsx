@@ -3,7 +3,6 @@ const lastName = import.meta.env.VITE_LAST_NAME;
 const email = import.meta.env.VITE_EMAIL;
 
 interface Props {
-  onContact: () => void;
   onCancel: () => void;
 }
 

@@ -125,7 +125,6 @@ export default function App() {
     const response = await postService.deletePost(id, page);
     
     if (typeof(response) === 'number' && response >= 400) {
-      console.log("Error code:", response);
       setError(true);
       return response;
     }
@@ -388,7 +387,6 @@ export default function App() {
         )}
         {view.kind === "contact" && (
           <Contact
-            onContact={() => handleContact()}
             onCancel={() => navigate({ kind: "list"})}
           />
         )}
