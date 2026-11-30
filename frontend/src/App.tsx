@@ -39,8 +39,7 @@ export default function App() {
   
   const { guestId, setGuestId, hasAgreed, setHasAgreed, isAnswered, setIsAnswered } = useGuestAuth();
   
-  const navigate = useCallback((v: View) => {   
-    console.log(v);
+  const navigate = useCallback((v: View) => {
     setView(v);
     const path = v.kind === "login" ? "/admin/login" : "/";
     window.history.pushState({}, "", path);
@@ -226,10 +225,6 @@ export default function App() {
     },
     [deleteConfirm, navigate]
   );
-  
-  const handleContact = () => {
-    console.log("handle contact");
-  };
   
   const getAmountEmojis = async(id: string) => {
   
