@@ -129,13 +129,11 @@ export const postService = {
                 });
         
             if (response.status === HttpStatusCode.Created) {
-                console.log("Post updated successfully:", response.data);   
                 return response.data;
             }
             return response.status;
             
         } catch (err: AxiosError | any) {
-            console.log(err);
             return err.response?.status ?? HttpStatusCode.InternalServerError;
         }
     },
@@ -149,7 +147,6 @@ export const postService = {
                     ...await authHeaders(),
                 }
             });
-            console.log(response);
             
             if (response.status !== HttpStatusCode.Created) return response.status;
             
@@ -157,7 +154,6 @@ export const postService = {
             return response.data;
             
         } catch (err: AxiosError | any) {
-            console.log(err);
             return err.response?.status ?? HttpStatusCode.InternalServerError;
         }
     }
