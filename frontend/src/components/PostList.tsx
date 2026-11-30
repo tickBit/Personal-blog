@@ -27,7 +27,7 @@ export default function PostList({
           className="text-[var(--muted-foreground)] text-sm"
           style={{ fontFamily: "var(--font-mono)" }}
         >
-          No posts yet. Write something.
+          No posts.
         </p>
       </div>
     );
