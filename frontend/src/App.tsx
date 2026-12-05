@@ -9,7 +9,6 @@ import Login from "./components/Login";
 import { postService } from "./services/postService";
 import { AUTH_CONNECTION_ERROR, authService } from "./services/authService";
 import Contact from "./components/Contact";
-import Banner from "./components/Banner";
 import { STORAGE_KEY, useGuestAuth } from "./context/GuestContext";
 import { Header } from "./components/Header";
 
@@ -37,7 +36,7 @@ export default function App() {
   const [isEmojiAdded, setIsEmojiAdded] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>("");
   
-  const { guestId, setGuestId, hasAgreed, setHasAgreed, isAnswered, setIsAnswered } = useGuestAuth();
+  const { guestId, setGuestId, setHasAgreed, setIsAnswered } = useGuestAuth();
   
   const navigate = useCallback((v: View) => {
     setView(v);
@@ -47,14 +46,12 @@ export default function App() {
     window.scrollTo(0, 0);
   }, []);
 
-  // if the user clears local storage, ask consent again
-  useEffect(() => {
-
-    if (localStorage.getItem(STORAGE_KEY) === null) {
-      setGuestId(null);
-    }
-
-  }, [guestId]);
+  function removeReactionIdentifier() {
+    localStorage.removeItem(STORAGE_KEY);
+    setGuestId(null);
+    setHasAgreed(false);
+    setIsAnswered(false);
+  }
   
   useEffect(() => {
     const onPopState = () => setView(initialView());
@@ -300,15 +297,6 @@ export default function App() {
       {/* sm:px-6 keeps small screens edge-to-edge enough while restoring a comfortable gutter on tablets and larger. */}
       <main className="mx-auto w-full max-w-3xl px-4 pt-36 pb-16 sm:px-6 sm:pt-32 sm:pb-24">
         
-        {view.kind !== "login" && !isAnswered && !hasAgreed && (
-          <Banner text_en={"Do you accept a random token into your browser's local storage? If you don't, you can't react to posts."}
-                  text_fi={"Hyväksytkö satunnaisen tunnisteen selaimesi paikalliseen tallennustilaan? Jollet, et pysty reagoimaan postauksiin. (fi)"}
-                  btn_no={"No / Ei"}
-                  btn_yes={"Yes / Kyllä"}
-                  onCancel={() => { setIsAnswered(true); setHasAgreed(false); }}
-                  onConfirm={() => { setIsAnswered(true); setHasAgreed(true); }}
-          />
-        )}
         
         {view.kind === "login" && <Login onLogin={login} onCancel={() => navigate({ kind: "list" })} />}
         {view.kind === "list" && (
@@ -326,6 +314,7 @@ export default function App() {
               if (!currentPost) return -1;
               
               setIsEmojiAdded(false);
+              const reactionIdentifier = localStorage.getItem(STORAGE_KEY);
               
               const status = await postService.reactToPost(
                   currentPost.id,
@@ -333,12 +322,11 @@ export default function App() {
               );
 
               if (status === HttpStatusCode.Ok) {
-                  localStorage.setItem(
-                      "portfolio-blog-site-guest",
-                      localStorage.getItem("portfolio-blog-site-guest")
-                          + "-"
-                          + currentPost.id,
-                  );
+                  const storedIdentifier = localStorage.getItem(STORAGE_KEY);
+                  if (reactionIdentifier && storedIdentifier &&
+                      (storedIdentifier === reactionIdentifier || storedIdentifier.startsWith(`${reactionIdentifier}-`))) {
+                      localStorage.setItem(STORAGE_KEY, `${storedIdentifier}-${currentPost.id}`);
+                  }
 
                   setIsEmojiAdded(true);
                   return status;
@@ -384,6 +372,13 @@ export default function App() {
           <Contact
             onCancel={() => navigate({ kind: "list"})}
           />
+        )}
+        {guestId && (
+          <footer className="mt-12 border-t border-[var(--border)] pt-4">
+            <button type="button" className="text-sm underline" onClick={removeReactionIdentifier}>
+              Remove reaction identifier / Poista reaktiotunniste
+            </button>
+          </footer>
         )}
       </main>
     </div>

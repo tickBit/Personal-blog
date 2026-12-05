@@ -25,7 +25,8 @@ export default function Banner(props: Props) {
       <>
         <dialog
             ref={dialogRef}
-            aria-labelledby="banner-title"
+            aria-label="Reaction storage / Reaktioiden tallennus"
+            onCancel={props.onCancel}
             className="m-auto w-[calc(100%-2rem)] max-w-md max-h-[calc(100%-2rem)] overflow-y-auto rounded-lg border border-gray-200 bg-white p-0 text-gray-900 shadow-xl backdrop:bg-black/50"
         >
         <div className="flex px-4 py-4 text-sm text-justify sm:px-6 sm:py-6 sm:text-base">

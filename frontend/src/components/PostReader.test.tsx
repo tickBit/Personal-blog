@@ -101,9 +101,21 @@ describe("PostReader", () => {
       </GuestProvider>,
     );
 
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+
     const reaction = screen.getAllByText("😄")[0];
     await user.click(reaction);
 
-    expect(screen.getByText(/give a concent/i)).toBeVisible();
+    expect(screen.getByRole("dialog", { name: /reaction storage/i })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: /älä salli/i }));
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    await user.click(reaction);
+    await user.click(screen.getByRole("button", { name: /salli ja jatka/i }));
+    expect(localStorage.getItem(STORAGE_KEY)).toBeTruthy();
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    expect(screen.getByText("Confirm action")).toBeVisible();
   });
 });

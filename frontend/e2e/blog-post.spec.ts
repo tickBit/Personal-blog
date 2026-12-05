@@ -24,7 +24,6 @@ test("admin can publish a blog post", async ({ page }) => {
   await page.getByLabel("Password").fill("test-password");
   await page.getByRole("button", { name: "Sign in" }).click();
 
-  await page.getByRole("button", { name: "No / Ei" }).click();
   await page.getByRole("button", { name: "New Post" }).click();
 
   const postTitle = `Playwright test post ${Date.now()}`;

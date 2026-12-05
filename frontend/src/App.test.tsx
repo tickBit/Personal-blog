@@ -2,7 +2,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Post } from "./types";
-import { GuestProvider } from "./context/GuestContext";
+import { GuestProvider, STORAGE_KEY } from "./context/GuestContext";
 import App from "./App";
 
 const { readPosts, login } = vi.hoisted(() => ({
@@ -67,6 +67,26 @@ describe("App", () => {
 
     await waitFor(() => expect(readPosts).toHaveBeenCalled());
     expect(await screen.findByText("App test post")).toBeVisible();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it("removes the saved reaction identifier without reopening consent", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem(STORAGE_KEY, "e0f0b20b-f4af-4e8d-a2e4-c8c7d7aebc43-42");
+    readPosts.mockResolvedValue({ data: { content: [post], totalElements: 1 } });
+
+    render(
+      <GuestProvider>
+        <App />
+      </GuestProvider>,
+    );
+
+    await user.click(await screen.findByRole("button", { name: /remove reaction identifier/i }));
+
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    expect(screen.queryByRole("button", { name: /remove reaction identifier/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("renders the login view for the admin route", () => {

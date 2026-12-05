@@ -40,7 +40,6 @@ export default function PostReader({
   const [confirmReaction, setConfirmReaction] = useState<number | null>(null);
   const [isReacted, setIsReacted] = useState<boolean>(false);
   const [lastIndex, setLastIndex] = useState<number | null>(null);
-  const [showConfirmation, setShowConfirmation] = useState<boolean>(false);
   const [isAllZeros, setIsAllZeros] = useState<boolean>(true);
   const [showAll, setShowAll] = useState<boolean>(false);
   const [selectedEmoji, setSelectedEmoji] = useState<number | null>(null);
@@ -48,7 +47,7 @@ export default function PostReader({
   const [currValue, setCurrValue] = useState<number>(-1);
   const [, setUpdateEmojies] = useState<boolean>(true);
   
-  const { guestId, setGuestId, hasAgreed, setHasAgreed, isAnswered, setIsAnswered } = useGuestAuth();
+  const { guestId, setHasAgreed, setIsAnswered } = useGuestAuth();
 
   const isReactions = () => {
     
@@ -73,14 +72,9 @@ export default function PostReader({
     return null;
   }
   
-  // this sets the storage key value, if it's null
   useEffect(() => {
-    if (localStorage.getItem(STORAGE_KEY) === null && !isAnswered) {
-      setGuestId(null);
-      setHasAgreed(false);
-      setIsAnswered(false);
-    }
-  }, [guestId, setGuestId]);
+    if (guestId === null) setIsReacted(false);
+  }, [guestId]);
 
   const reactions = guestId === null
     ? null
@@ -259,35 +253,17 @@ export default function PostReader({
           ))}
         </p>
         
-        { confirmReaction !== null && !showConfirmation && (!hasAgreed || localStorage.getItem(STORAGE_KEY) === null) && (
-          <Banner text_en={"You must first give a concent to save a random token into your browser's local storage."}
-                  text_fi={"Sinun on ensin hyväksyttävä satunnaisen tunnisteen lisääminen selaimen tallennustilaan. (fi)"}  
-                  btn_no={"I don't concent / En hyväksy"}
-                  btn_yes={"Concent / Hyväksyn"}
-                  
-                  onCancel = {() => { setConfirmReaction(null); setIsAnswered(true); }}
-                  onConfirm = {() => { setHasAgreed(true); setIsAnswered(true); setGuestId(null); setShowConfirmation(true); }}      
+        {confirmReaction !== null && reactions === null && (
+          <Banner
+            text_en="You can react without an account. If you allow storage, your browser will remember a random identifier and the posts you react to. This helps limit repeat reactions to the same post from this browser. The data stays until you use Remove reaction identifier at the bottom of the site or clear your browser’s site data. You can read the blog without allowing storage."
+            text_fi="Voit reagoida ilman tiliä. Jos sallit tallennuksen, selain muistaa satunnaisen tunnisteen ja julkaisut, joihin olet reagoinut. Näin rajoitamme saman julkaisun toistuvaa reagointia tästä selaimesta. Tiedot säilyvät, kunnes valitset sivun alalaidasta Poista reaktiotunniste tai tyhjennät sivuston selaintiedot. Voit lukea blogia myös ilman tallennusta."
+            btn_no="Don’t allow / Älä salli"
+            btn_yes="Allow and continue / Salli ja jatka"
+            onCancel={() => setConfirmReaction(null)}
+            onConfirm={() => { setHasAgreed(true); setIsAnswered(true); }}
           />
         )}
-        { showConfirmation && <Dialog
-            emoji={emojiList[confirmReaction!]}
-            title="Confirm action"
-            message="Are you sure you want react with the following emoji"
-            onCancel={() => { setConfirmReaction(null); setShowConfirmation(false); }}
-            onConfirm={async() => { await sendEmoji(emojiList[confirmReaction!]); setShowConfirmation(false); }}
-          />
-        }
-        
-        { confirmReaction !== null && isReacted && hasAgreed && (<Dialog
-                    emoji={null}
-                    title="Info"
-                    message="Coulnd't set reaction (already reacted?)"
-                    onCancel={() => {}}
-                    onConfirm={() => {setConfirmReaction(null)}}
-                    />
-                  )
-                }
-        {confirmReaction !== null && isReacted === false && hasAgreed && localStorage.getItem(STORAGE_KEY) !== null && (
+        {confirmReaction !== null && reactions !== null && (
           <Dialog
             emoji={emojiList[confirmReaction]}
             title="Confirm action"
