@@ -12,10 +12,12 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.backend.api.config.JwtTokenUtil;
 import com.backend.api.entity.User;
 import com.backend.api.repository.UserRepository;
+import jakarta.servlet.http.Cookie;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
@@ -45,20 +47,25 @@ class AuthIntegrationTests {
 	}
 
 	@Test
-	void loginReturnsAccessAndRefreshTokens() throws Exception {
+	void loginReturnsAccessTokenAndSetsRefreshCookie() throws Exception {
 		mockMvc.perform(post("/auth/login")
+				.header("X-Auth-Request", "1")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""
 						{"username":"admin","password":"password"}
 						"""))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.accessToken").isString())
-				.andExpect(jsonPath("$.refreshToken").isString());
+				.andExpect(jsonPath("$.refreshToken").doesNotExist())
+				.andExpect(cookie().httpOnly("__Secure-blog-refresh", true))
+				.andExpect(cookie().secure("__Secure-blog-refresh", true))
+				.andExpect(cookie().sameSite("__Secure-blog-refresh", "Strict"));
 	}
 
 	@Test
 	void loginRejectsInvalidPassword() throws Exception {
 		mockMvc.perform(post("/auth/login")
+				.header("X-Auth-Request", "1")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""
 						{"username":"admin","password":"wrong"}
@@ -69,6 +76,7 @@ class AuthIntegrationTests {
 	@Test
 	void loginRejectsUnknownUser() throws Exception {
 		mockMvc.perform(post("/auth/login")
+				.header("X-Auth-Request", "1")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""
 						{"username":"missing","password":"password"}
@@ -81,8 +89,8 @@ class AuthIntegrationTests {
 		String refreshToken = jwtTokenUtil.generateRefreshToken("admin");
 
 		mockMvc.perform(post("/auth/refresh")
-				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"refreshToken\":\"" + refreshToken + "\"}"))
+				.header("X-Auth-Request", "1")
+				.cookie(new Cookie("__Secure-blog-refresh", refreshToken)))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.accessToken").isString());
 	}
@@ -92,9 +100,24 @@ class AuthIntegrationTests {
 		String accessToken = jwtTokenUtil.generateAccessToken("admin");
 
 		mockMvc.perform(post("/auth/refresh")
-				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"refreshToken\":\"" + accessToken + "\"}"))
+				.header("X-Auth-Request", "1")
+				.cookie(new Cookie("__Secure-blog-refresh", accessToken)))
 				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void logoutExpiresTheRefreshCookie() throws Exception {
+		mockMvc.perform(post("/auth/logout").header("X-Auth-Request", "1"))
+				.andExpect(status().isNoContent())
+				.andExpect(cookie().maxAge("__Secure-blog-refresh", 0))
+				.andExpect(cookie().path("__Secure-blog-refresh", "/auth"));
+	}
+
+	@Test
+	void refreshRequiresTheAuthRequestHeader() throws Exception {
+		mockMvc.perform(post("/auth/refresh")
+				.cookie(new Cookie("__Secure-blog-refresh", jwtTokenUtil.generateRefreshToken("admin"))))
+				.andExpect(status().is4xxClientError());
 	}
 
 	@Test

@@ -18,7 +18,7 @@ public class JwtTokenUtil {
     private static final String ACCESS_TOKEN_TYPE = "access";
     private static final String REFRESH_TOKEN_TYPE = "refresh";
     private static final Duration ACCESS_TOKEN_VALIDITY = Duration.ofMinutes(5);
-    private static final Duration REFRESH_TOKEN_VALIDITY = Duration.ofDays(7);
+    public static final Duration REFRESH_TOKEN_VALIDITY = Duration.ofDays(7);
 
     private final SecretKey signingKey;
 

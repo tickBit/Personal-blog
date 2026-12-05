@@ -37,7 +37,8 @@ public class SecurityConfig {
     
     // Add Global CORS filter inside the class
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.frontend-origin:http://localhost:8443}") String frontendOrigin) {
         UrlBasedCorsConfigurationSource source =
         new UrlBasedCorsConfigurationSource();
         CorsConfiguration config = new CorsConfiguration();
@@ -46,6 +47,12 @@ public class SecurityConfig {
         config.setAllowedHeaders(Arrays.asList("*"));
         config.setAllowCredentials(false);
         config.applyPermitDefaultValues();
+        CorsConfiguration authConfig = new CorsConfiguration();
+        authConfig.setAllowedOrigins(Arrays.asList(frontendOrigin));
+        authConfig.setAllowedMethods(Arrays.asList("POST"));
+        authConfig.setAllowedHeaders(Arrays.asList("Content-Type", "X-Auth-Request"));
+        authConfig.setAllowCredentials(true);
+        source.registerCorsConfiguration("/auth/**", authConfig);
         source.registerCorsConfiguration("/**", config);
         return source;
     }
