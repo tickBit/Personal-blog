@@ -374,11 +374,16 @@ export default function App() {
           />
         )}
         {guestId && (
-          <footer className="mt-12 border-t border-[var(--border)] pt-4">
-            <button type="button" className="text-sm underline" onClick={removeReactionIdentifier}>
-              Remove reaction identifier / Poista reaktiotunniste
-            </button>
-          </footer>
+          <details className="fixed bottom-4 right-4 z-20 max-w-[calc(100%-2rem)] rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm shadow-md">
+            <summary className="cursor-pointer px-3 py-2">
+              Reaction settings / Reaktioasetukset
+            </summary>
+            <div className="border-t border-[var(--border)] px-3 py-2">
+              <button type="button" className="cursor-pointer underline" onClick={removeReactionIdentifier}>
+                Remove reaction identifier / Poista reaktiotunniste
+              </button>
+            </div>
+          </details>
         )}
       </main>
     </div>

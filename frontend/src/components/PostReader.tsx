@@ -255,8 +255,8 @@ export default function PostReader({
         
         {confirmReaction !== null && reactions === null && (
           <Banner
-            text_en="You can react without an account. If you allow storage, your browser will remember a random identifier and the posts you react to. This helps limit repeat reactions to the same post from this browser. The data stays until you use Remove reaction identifier at the bottom of the site or clear your browser’s site data. You can read the blog without allowing storage."
-            text_fi="Voit reagoida ilman tiliä. Jos sallit tallennuksen, selain muistaa satunnaisen tunnisteen ja julkaisut, joihin olet reagoinut. Näin rajoitamme saman julkaisun toistuvaa reagointia tästä selaimesta. Tiedot säilyvät, kunnes valitset sivun alalaidasta Poista reaktiotunniste tai tyhjennät sivuston selaintiedot. Voit lukea blogia myös ilman tallennusta."
+            text_en="You can react without an account. If you allow storage, your browser will remember a random identifier and the posts you react to. This helps limit repeat reactions to the same post from this browser. The data stays until you remove it in Reaction settings in the bottom-right corner or clear your browser’s site data. You can read the blog without allowing storage."
+            text_fi="Voit reagoida ilman tiliä. Jos sallit tallennuksen, selain muistaa satunnaisen tunnisteen ja julkaisut, joihin olet reagoinut. Näin rajoitamme saman julkaisun toistuvaa reagointia tästä selaimesta. Tiedot säilyvät, kunnes poistat ne oikean alakulman Reaktioasetuksista tai tyhjennät sivuston selaintiedot. Voit lukea blogia myös ilman tallennusta."
             btn_no="Don’t allow / Älä salli"
             btn_yes="Allow and continue / Salli ja jatka"
             onCancel={() => setConfirmReaction(null)}

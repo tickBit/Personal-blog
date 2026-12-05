@@ -82,7 +82,11 @@ describe("App", () => {
       </GuestProvider>,
     );
 
-    await user.click(await screen.findByRole("button", { name: /remove reaction identifier/i }));
+    const settings = await screen.findByText(/reaction settings/i);
+    expect(settings.closest("details")).not.toHaveAttribute("open");
+    await user.click(settings);
+    expect(settings.closest("details")).toHaveAttribute("open");
+    await user.click(screen.getByRole("button", { name: /remove reaction identifier/i }));
 
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
     expect(screen.queryByRole("button", { name: /remove reaction identifier/i })).not.toBeInTheDocument();
