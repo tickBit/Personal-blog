@@ -1,4 +1,4 @@
-FROM node:26.13.1-alpine3.23 AS build
+FROM node:26.14.0-trixie-slim AS build
 
 WORKDIR /app
 
@@ -14,7 +14,7 @@ ENV VITE_API_URL=${VITE_API_URL}
 
 RUN pnpm build
 
-FROM nginx:alpine
+FROM nginx:1.31.10-trixie
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build --chown=nginx:nginx /app/dist /usr/share/nginx/html
