@@ -50,10 +50,19 @@ async function mockApi(page: Page, posts: MockPost[]) {
     const request = route.request();
     const path = new URL(request.url()).pathname;
 
+    if (request.method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers: authCorsHeaders });
+      return;
+    }
+
+    if (request.method() === "POST" && path === "/auth/refresh") {
+      await json(route, 403, {});
+      return;
+    }
+
     if (request.method() === "POST" && path === "/auth/login") {
       await json(route, 200, {
         accessToken: createMockJwt(),
-        refreshToken: "mock-refresh-token",
       });
       return;
     }
@@ -95,10 +104,18 @@ async function mockApi(page: Page, posts: MockPost[]) {
 async function json(route: Route, status: number, body: unknown) {
   await route.fulfill({
     status,
+    headers: authCorsHeaders,
     contentType: "application/json",
     body: JSON.stringify(body),
   });
 }
+
+const authCorsHeaders = {
+  "Access-Control-Allow-Origin": process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:8443",
+  "Access-Control-Allow-Credentials": "true",
+  "Access-Control-Allow-Headers": "Content-Type, X-Auth-Request, Authorization",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+};
 
 function createMockJwt() {
   const header = toBase64Url({ alg: "none", typ: "JWT" });

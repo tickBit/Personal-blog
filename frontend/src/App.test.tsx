@@ -25,6 +25,8 @@ vi.mock("./services/authService", () => ({
   AUTH_CONNECTION_ERROR: 0,
   authService: {
     isAuthenticated: () => false,
+    subscribe: () => () => {},
+    restoreSession: vi.fn(),
     login,
     logout: vi.fn(),
   },

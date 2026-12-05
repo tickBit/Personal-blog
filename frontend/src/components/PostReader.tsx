@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Post } from "../types";
-import { authService } from "@/services/authService";
 import Dialog from "./Dialog";
 import { useGuestAuth, STORAGE_KEY } from "@/context/GuestContext";
 import Banner from "./Banner";
 interface Props {
+  authenticated?: boolean;
   post: Post;
   onEdit?: () => void;
   onDelete?: () => void;
@@ -23,6 +23,7 @@ type Italics = {
 };
 
 export default function PostReader({
+  authenticated = false,
   post,
   onEdit,
   onDelete,
@@ -36,7 +37,6 @@ export default function PostReader({
   
   const emojiList = ["😄", "😇", "😍", "😎", "🥳", "😞", "😐"];
   
-  const [authenticated, _] = useState(authService.isAuthenticated);
   const [confirmReaction, setConfirmReaction] = useState<number | null>(null);
   const [isReacted, setIsReacted] = useState<boolean>(false);
   const [lastIndex, setLastIndex] = useState<number | null>(null);

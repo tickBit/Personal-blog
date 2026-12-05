@@ -8,17 +8,23 @@ describe("authService.login", () => {
     vi.restoreAllMocks();
   });
 
-  it("stores tokens and returns the response status after a successful login", async () => {
-    vi.spyOn(axios, "post").mockResolvedValue({
+  it("keeps the access token in memory and requests credentials", async () => {
+    const token = jwt(Math.floor(Date.now() / 1000) + 3600);
+    const post = vi.spyOn(axios, "post").mockResolvedValue({
       status: HttpStatusCode.Ok,
-      data: { accessToken: "access-token", refreshToken: "refresh-token" },
+      data: { accessToken: token },
     });
 
     const status = await authService.login("admin", "secret");
 
     expect(status).toBe(HttpStatusCode.Ok);
-    expect(localStorage.getItem("blog_folio_access_token")).toBe("access-token");
-    expect(localStorage.getItem("blog_folio_refresh_token")).toBe("refresh-token");
+    expect(await authService.getAccessToken()).toBe(token);
+    expect(localStorage.length).toBe(0);
+    expect(post).toHaveBeenCalledWith(
+      expect.stringMatching(/\/auth\/login$/),
+      { username: "admin", password: "secret" },
+      { withCredentials: true, headers: { "X-Auth-Request": "1" } },
+    );
   });
 
   it("returns the HTTP error status", async () => {
@@ -46,7 +52,7 @@ describe("authService.login", () => {
   it("returns an internal-server error when login tokens are missing", async () => {
     vi.spyOn(axios, "post").mockResolvedValue({
       status: HttpStatusCode.Ok,
-      data: { accessToken: "access-token" },
+      data: {},
     });
 
     await expect(authService.login("admin", "secret")).resolves.toBe(
@@ -64,62 +70,55 @@ describe("authService.login", () => {
 });
 
 describe("authService session handling", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     localStorage.clear();
     vi.restoreAllMocks();
-  });
-
-  it("reports whether a refresh token is stored", () => {
-    expect(authService.isAuthenticated()).toBe(false);
-
-    localStorage.setItem("blog_folio_refresh_token", "refresh-token");
-
-    expect(authService.isAuthenticated()).toBe(true);
-  });
-
-  it("removes both stored tokens on logout", () => {
-    localStorage.setItem("blog_folio_access_token", "access-token");
-    localStorage.setItem("blog_folio_refresh_token", "refresh-token");
-
-    authService.logout();
-
-    expect(localStorage.getItem("blog_folio_access_token")).toBeNull();
-    expect(localStorage.getItem("blog_folio_refresh_token")).toBeNull();
-  });
-
-  it("returns an existing unexpired access token", async () => {
-    const exp = Math.floor(Date.now() / 1000) + 3600;
-    const accessToken = `header.${btoa(JSON.stringify({ exp }))}.signature`;
-    localStorage.setItem("blog_folio_access_token", accessToken);
-
-    await expect(authService.getAccessToken()).resolves.toBe(accessToken);
-  });
-
-  it("returns null when no access or refresh token is available", async () => {
-    await expect(authService.getAccessToken()).resolves.toBeNull();
-  });
-
-  it("refreshes an expired access token", async () => {
-    const exp = Math.floor(Date.now() / 1000) - 3600;
-    const expiredAccessToken = `header.${btoa(JSON.stringify({ exp }))}.signature`;
-    localStorage.setItem("blog_folio_access_token", expiredAccessToken);
-    localStorage.setItem("blog_folio_refresh_token", "refresh-token");
-
-    vi.spyOn(axios, "post").mockResolvedValue({
-      data: { accessToken: "new-access-token" },
+    vi.spyOn(axios, "post").mockResolvedValueOnce({
+      status: HttpStatusCode.Ok,
+      data: { accessToken: jwt(1) },
     });
-
-    await expect(authService.getAccessToken()).resolves.toBe("new-access-token");
-    expect(localStorage.getItem("blog_folio_access_token")).toBe("new-access-token");
+    await authService.login("admin", "secret");
   });
 
-  it("clears tokens and returns null when refresh fails", async () => {
-    localStorage.setItem("blog_folio_access_token", "expired-access-token");
-    localStorage.setItem("blog_folio_refresh_token", "refresh-token");
-    vi.spyOn(axios, "post").mockRejectedValue(new AxiosError("Network Error", "ERR_NETWORK"));
-
-    await expect(authService.getAccessToken()).resolves.toBeNull();
+  it("discards legacy localStorage tokens and restores through the cookie", async () => {
+    localStorage.setItem("blog_folio_access_token", "old-access");
+    localStorage.setItem("blog_folio_refresh_token", "old-refresh");
+    vi.mocked(axios.post).mockResolvedValueOnce({ data: { accessToken: "new-access-token" } });
+    await expect(authService.restoreSession()).resolves.toBe("new-access-token");
     expect(localStorage.getItem("blog_folio_access_token")).toBeNull();
     expect(localStorage.getItem("blog_folio_refresh_token")).toBeNull();
+    expect(axios.post).toHaveBeenLastCalledWith(
+      expect.stringMatching(/\/auth\/refresh$/), null, expect.objectContaining({ withCredentials: true }),
+    );
+  });
+
+  it("ignores an in-flight refresh response after logout", async () => {
+    let finishRefresh!: (value: { data: { accessToken: string } }) => void;
+    vi.mocked(axios.post)
+      .mockImplementationOnce(() => new Promise((resolve) => { finishRefresh = resolve; }))
+      .mockResolvedValueOnce({ status: HttpStatusCode.NoContent });
+    const refresh = authService.getAccessToken();
+    await authService.logout();
+    finishRefresh({ data: { accessToken: "late-token" } });
+    await expect(refresh).resolves.toBeNull();
+    await expect(authService.getAccessToken()).resolves.toBeNull();
+    expect(authService.isAuthenticated()).toBe(false);
+    expect(axios.post).toHaveBeenLastCalledWith(
+      expect.stringMatching(/\/auth\/logout$/), null, expect.objectContaining({ withCredentials: true }),
+    );
+  });
+
+  it("clears the authenticated state and notifies the UI when refresh fails", async () => {
+    vi.mocked(axios.post).mockRejectedValueOnce(new AxiosError("Network Error", "ERR_NETWORK"));
+    const listener = vi.fn();
+    const unsubscribe = authService.subscribe(listener);
+    await expect(authService.getAccessToken()).resolves.toBeNull();
+    expect(authService.isAuthenticated()).toBe(false);
+    expect(listener).toHaveBeenCalledOnce();
+    unsubscribe();
   });
 });
+
+function jwt(exp: number) {
+  return `header.${btoa(JSON.stringify({ exp }))}.signature`;
+}

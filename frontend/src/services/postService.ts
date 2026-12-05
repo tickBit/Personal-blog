@@ -3,7 +3,7 @@ import axios, { AxiosError, HttpStatusCode } from "axios";
 import { authService } from "./authService";
 
 const PAGE_SIZE = 5;
-const BASE_URL = `${import.meta.env.VITE_API_URL}/api`;
+const BASE_URL = `${import.meta.env.VITE_API_URL ?? ""}/api`;
 
 const authHeaders = async () => ({
     Authorization: `Bearer ${await authService.getAccessToken()}`,

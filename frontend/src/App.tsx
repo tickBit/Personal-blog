@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useSyncExternalStore } from "react";
 import { HttpStatusCode } from "axios";
 
 import { Post } from "./types";
@@ -28,7 +28,11 @@ const initialView = (): View =>
 export default function App() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [view, setView] = useState<View>(initialView);
-  const [authenticated, setAuthenticated] = useState(authService.isAuthenticated);
+  const authenticated = useSyncExternalStore(authService.subscribe, authService.isAuthenticated);
+
+  useEffect(() => {
+    void authService.restoreSession();
+  }, []);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [totalPosts, setTotalPosts] = useState(0);
@@ -63,14 +67,12 @@ export default function App() {
     const status = await authService.login(username, password);
 
     if (status >= 200 && status < 300) {
-      setAuthenticated(true);
       setError(false);
       setErrorMessage("");
       navigate({ kind: "list" });
       return;
     }
 
-    setAuthenticated(false);
     setError(true);
 
     if (status === HttpStatusCode.Unauthorized || status === HttpStatusCode.Forbidden) {
@@ -84,10 +86,14 @@ export default function App() {
     }
   };
 
-  const logout = () => {
-    authService.logout();
-    setAuthenticated(false);
+  const logout = async () => {
     navigate({ kind: "list" });
+    try {
+      await authService.logout();
+    } catch {
+      setError(true);
+      setErrorMessage("Could not complete sign-out. Clear this site's cookies to finish signing out.");
+    }
   };
 
   const deleteReactions = async(id: string) => {
@@ -310,6 +316,7 @@ export default function App() {
         )}
         {view.kind === "read" && currentPost && (
           <PostReader
+            authenticated={authenticated}
             onReaction={async (reaction: string) => {
               if (!currentPost) return -1;
               
