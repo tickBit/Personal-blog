@@ -12,7 +12,7 @@ type MockPost = {
   coverImage: string;
   createdAt: string;
   updatedAt: string;
-  emojies: number[];
+  emojis: number[];
 };
 
 test("admin can publish a blog post", async ({ page }) => {
@@ -90,7 +90,7 @@ async function mockApi(page: Page, posts: MockPost[]) {
         slug: "playwright-test-post",
         createdAt: now,
         updatedAt: now,
-        emojies: [0, 0, 0, 0, 0, 0, 0],
+        emojis: [0, 0, 0, 0, 0, 0, 0],
       };
       posts.unshift(post);
       await json(route, 201, post);

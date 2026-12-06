@@ -13,5 +13,5 @@ public record PostResponse(
         String coverImage,
         Date createdAt,
         Date updatedAt,
-        float[] emojies) {
+        float[] emojis) {
 }

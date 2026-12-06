@@ -21,7 +21,7 @@ const post: Post = {
   coverImage: "https://example.com/cover.jpg",
   createdAt: "2026-10-19T10:00:00.000Z",
   updatedAt: "2026-10-20T10:00:00.000Z",
-  emojies: [0.5, 0, 0, 0, 0, 0, 0],
+  emojis: [0.5, 0, 0, 0, 0, 0, 0],
 };
 
 describe("PostReader", () => {
@@ -33,7 +33,7 @@ describe("PostReader", () => {
     render(
       <GuestProvider>
         <PostReader
-          post={{ ...post, emojies: [...post.emojies] }}
+          post={{ ...post, emojis: [...post.emojis] }}
           deleteConfirm={false}
           onCancelDelete={vi.fn()}
           onReaction={vi.fn().mockResolvedValue(200)}
@@ -62,7 +62,7 @@ describe("PostReader", () => {
     render(
       <GuestProvider>
         <PostReader
-          post={{ ...post, emojies: [...post.emojies] }}
+          post={{ ...post, emojis: [...post.emojis] }}
           onEdit={onEdit}
           onDelete={onDelete}
           deleteConfirm
@@ -90,7 +90,7 @@ describe("PostReader", () => {
     render(
       <GuestProvider>
         <PostReader
-          post={{ ...post, emojies: [...post.emojies] }}
+          post={{ ...post, emojis: [...post.emojis] }}
           deleteConfirm={false}
           onCancelDelete={vi.fn()}
           onReaction={vi.fn().mockResolvedValue(200)}

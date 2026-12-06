@@ -13,7 +13,7 @@ const post: Post = {
   tags: ["testing", "react"],
   createdAt: "2026-10-19T10:00:00.000Z",
   updatedAt: "2026-10-19T10:00:00.000Z",
-  emojies: [0, 0, 0, 0, 0, 0, 0],
+  emojis: [0, 0, 0, 0, 0, 0, 0],
 };
 
 describe("PostList", () => {

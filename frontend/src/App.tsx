@@ -101,7 +101,7 @@ export default function App() {
       const status = await postService.deleteAllReactions(id);
       
       if (status >= 200 && status < 300) {
-      currentPost!.emojies = [0, 0, 0, 0, 0, 0, 0];
+      currentPost!.emojis = [0, 0, 0, 0, 0, 0, 0];
       setError(false);
       setErrorMessage("");
       navigate({ kind: "read", id: id });

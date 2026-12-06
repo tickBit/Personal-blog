@@ -138,7 +138,7 @@ function PostRow({
             </div>
           </div>
           <div className="flex justify-items-centery gap-4">
-              {post.emojies.map((alpha, index) => {
+              {post.emojis.map((alpha, index) => {
                 const emoji = emojiList[index];
                 if (!emoji) return null;
 

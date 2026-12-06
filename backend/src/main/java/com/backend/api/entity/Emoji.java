@@ -103,23 +103,23 @@ public class Emoji {
     }
     
     public float[] getEmojiAlphas() {
-        int amountOfEmojies[] = {this.grinning_face, this.smiling_face_with_halo, this.smiling_face_with_heart_eyes, this.smiling_face_with_sunglasses, this.partying_face, this.disappointed_face, this.neutral_face};
+        int amountOfemojis[] = {this.grinning_face, this.smiling_face_with_halo, this.smiling_face_with_heart_eyes, this.smiling_face_with_sunglasses, this.partying_face, this.disappointed_face, this.neutral_face};
         
-        // get max value of amountOfEmojies
+        // get max value of amountOfemojis
         int max = 0;
-        for (int i = 0; i < amountOfEmojies.length; i++) {
-            if (amountOfEmojies[i] > max) {
-                max = amountOfEmojies[i];
+        for (int i = 0; i < amountOfemojis.length; i++) {
+            if (amountOfemojis[i] > max) {
+                max = amountOfemojis[i];
             }
         }
         
-        float alphaForEmojies[] = new float[amountOfEmojies.length];
-        for (int i = 0; i < amountOfEmojies.length; i++) {
-            alphaForEmojies[i] = (float) amountOfEmojies[i] / (float) max;
+        float alphaForemojis[] = new float[amountOfemojis.length];
+        for (int i = 0; i < amountOfemojis.length; i++) {
+            alphaForemojis[i] = (float) amountOfemojis[i] / (float) max;
         }
         
-        // return integer list of emojies
-        return alphaForEmojies;
+        // return integer list of emojis
+        return alphaForemojis;
     }
     
     public Emoji() {

@@ -45,7 +45,7 @@ export default function PostReader({
   const [selectedEmoji, setSelectedEmoji] = useState<number | null>(null);
   const [values, setValues] = useState<number[] | number>(-1);
   const [currValue, setCurrValue] = useState<number>(-1);
-  const [, setUpdateEmojies] = useState<boolean>(true);
+  const [, setUpdateemojis] = useState<boolean>(true);
   
   const { guestId, setHasAgreed, setIsAnswered } = useGuestAuth();
 
@@ -54,7 +54,7 @@ export default function PostReader({
     if (!post) setIsAllZeros(true);
     
     let allZeros = true;
-    for (const e of post.emojies) {
+    for (const e of post.emojis) {
       if (e > 0) allZeros = false;
     }
     setIsAllZeros(allZeros);
@@ -94,13 +94,13 @@ export default function PostReader({
     if (resp >= 200 && resp <= 299) {
       setIsReacted(true);
       setLastIndex(emojiList.indexOf(emoji));
-      post.emojies[lastIndex!]++;
+      post.emojis[lastIndex!]++;
     } else {
       setIsReacted(false);
     }  
   };
   
-  const setAmountEmojies = async() => {
+  const setAmountemojis = async() => {
 
     if (typeof values === 'object') {
       const response = await onSetAmountEmoji(post.id, selectedEmoji!, values[selectedEmoji!]);
@@ -108,15 +108,15 @@ export default function PostReader({
       // if server here returns 200 OK, it's truth enough for
       // the frontend to set the new emoji alpha values... 
       if (response === 200) {
-        setUpdateEmojies(true);
+        setUpdateemojis(true);
         
-        post.emojies[selectedEmoji!] = values[selectedEmoji!];
+        post.emojis[selectedEmoji!] = values[selectedEmoji!];
         if (typeof values === 'object') {
           
           const maxValue = Math.max(...values);
           
           for (let i: number = 0; i < values.length; i++) {
-            post.emojies[i] = values[i] / maxValue;
+            post.emojis[i] = values[i] / maxValue;
           }
         }
       }
@@ -287,7 +287,7 @@ export default function PostReader({
             style={{ fontFamily: "var(--font-mono)" }}>
               {isAllZeros ? (<span className="tracking-[0.06em] text-[var(--muted-foreground)]">No reactions yet.</span>) : (<>
               
-              {post.emojies.map((alpha, index) => {
+              {post.emojis.map((alpha, index) => {
                 const emoji = emojiList[index];
                 
                 if (!emoji && lastIndex === null) return null;
@@ -317,7 +317,7 @@ export default function PostReader({
               {!isAllZeros && (
                 <>
                   <button
-                    onClick={() => { onDeleteReactions(post.id); post.emojies = [0,0,0,0,0,0,0]; }}
+                    onClick={() => { onDeleteReactions(post.id); post.emojis = [0,0,0,0,0,0,0]; }}
                     className="w-full text-[11px] tracking-[0.1em] uppercase text-red-700 border border-red-700 px-3 py-1.5 hover:bg-red-700 hover:text-white transition-colors cursor-pointer"
                     style={{ fontFamily: "var(--font-mono)" }}
                   >
@@ -342,13 +342,13 @@ export default function PostReader({
                     <div className="flex gap-2">
                       <button
                         className="text-[17px] tracking-[0.1em] uppercase text-red-700 border border-red-700 px-3 py-1.5 hover:bg-red-700 hover:text-white transition-colors cursor-pointer"
-                        onClick={() => { currValue > 0 && values[selectedEmoji!]--; setCurrValue(values[selectedEmoji!]); setUpdateEmojies(false); }}
+                        onClick={() => { currValue > 0 && values[selectedEmoji!]--; setCurrValue(values[selectedEmoji!]); setUpdateemojis(false); }}
                       >
                         -
                       </button>
                       <button
                         className="text-[17px] tracking-[0.1em] uppercase text-red-700 border border-red-700 px-3 py-1.5 hover:bg-red-700 hover:text-white transition-colors cursor-pointer"
-                        onClick={() => { values[selectedEmoji!]++; setCurrValue(values[selectedEmoji!]); setUpdateEmojies(false); }}
+                        onClick={() => { values[selectedEmoji!]++; setCurrValue(values[selectedEmoji!]); setUpdateemojis(false); }}
                       >
                         +
                       </button>
@@ -357,7 +357,7 @@ export default function PostReader({
                   <div className="flex gap-3">
                     <button
                       className="text-[11px] tracking-[0.1em] uppercase text-red-700 border border-red-700 px-3 py-1.5 hover:bg-red-700 hover:text-white transition-colors cursor-pointer"
-                      onClick={setAmountEmojies}
+                      onClick={setAmountemojis}
                     >
                       Set
                     </button>

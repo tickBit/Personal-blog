@@ -135,7 +135,7 @@ describe("postService", () => {
       tags: ["test"],
       createdAt: "2026-10-19T10:00:00.000Z",
       updatedAt: "2026-10-19T11:00:00.000Z",
-      emojies: [0, 0, 0, 0, 0, 0, 0],
+      emojis: [0, 0, 0, 0, 0, 0, 0],
     };
     mocks.axiosCall.put.mockResolvedValue({ status: 201, data: updatedPost });
 
@@ -159,7 +159,7 @@ describe("postService", () => {
       tags: ["test"],
       createdAt: "2026-10-19T10:00:00.000Z",
       updatedAt: "2026-10-19T10:00:00.000Z",
-      emojies: [0, 0, 0, 0, 0, 0, 0],
+      emojis: [0, 0, 0, 0, 0, 0, 0],
     };
     mocks.axiosCall.post.mockResolvedValue({ status: 201, data: createdPost });
 
