@@ -296,12 +296,15 @@ export default function PostReader({
                 if (!showAll) opacity = alpha >= 0.3 ? alpha : 0;
                 else opacity = alpha > 0 ? 1 : 0;
                 
+                const maxValue = Math.max(...post.emojis);
+                let emojiValueOfIndex = post.emojis[index];
+                
                 return (
                   opacity > 0 &&
                   <span
                     key={emoji}
                     style={{ opacity }}
-                    title={`${Math.round(opacity * 100)}%`}
+                    title={ (100 * emojiValueOfIndex / maxValue).toString() + ' %' }
                     onClick={authenticated === true ? () => getAmountEmojis(index) : undefined}
                     className={authenticated === true ? "cursor-pointer" : undefined}
                   >
