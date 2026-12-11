@@ -9,10 +9,10 @@ import Login from "./components/Login";
 import { postService } from "./services/postService";
 import { AUTH_CONNECTION_ERROR, authService } from "./services/authService";
 import Contact from "./components/Contact";
-import { STORAGE_KEY, useGuestAuth } from "./context/GuestContext";
+import { useGuestAuth } from "./context/GuestContext";
 import { Header } from "./components/Header";
-
-export const PAGE_SIZE = 5;
+import { STORAGE_KEY } from "./consts/auth";
+import { PAGE_SIZE } from "./consts/post";
 
 type View =
   | { kind: "list" }
@@ -33,6 +33,7 @@ export default function App() {
   useEffect(() => {
     void authService.restoreSession();
   }, []);
+
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [totalPosts, setTotalPosts] = useState(0);

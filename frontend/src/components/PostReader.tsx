@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { Post } from "../types";
 import Dialog from "./Dialog";
-import { useGuestAuth, STORAGE_KEY } from "@/context/GuestContext";
+import { useGuestAuth } from "@/context/GuestContext";
 import Banner from "./Banner";
+import { STORAGE_KEY } from '../consts/auth';
+import { emojiList } from "../consts/emoji";
+
 interface Props {
   authenticated?: boolean;
   post: Post;
@@ -34,8 +37,6 @@ export default function PostReader({
   onGetEmojiAmounts,
   onSetAmountEmoji,
 }: Props) {
-  
-  const emojiList = ["😄", "😇", "😍", "😎", "🥳", "😞", "😐"];
   
   const [confirmReaction, setConfirmReaction] = useState<number | null>(null);
   const [isReacted, setIsReacted] = useState<boolean>(false);

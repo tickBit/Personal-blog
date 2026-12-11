@@ -2,7 +2,8 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Post } from "./types";
-import { GuestProvider, STORAGE_KEY } from "./context/GuestContext";
+import { GuestProvider} from "./context/GuestContext";
+import { STORAGE_KEY } from "./consts/auth";
 import App from "./App";
 
 const { readPosts, login } = vi.hoisted(() => ({
