@@ -72,6 +72,7 @@ describe("authService.login", () => {
 describe("authService session handling", () => {
   beforeEach(async () => {
     localStorage.clear();
+    document.cookie = "blog-refreshable=1; Path=/";
     vi.restoreAllMocks();
     vi.spyOn(axios, "post").mockResolvedValueOnce({
       status: HttpStatusCode.Ok,
@@ -90,6 +91,14 @@ describe("authService session handling", () => {
     expect(axios.post).toHaveBeenLastCalledWith(
       expect.stringMatching(/\/auth\/refresh$/), null, expect.objectContaining({ withCredentials: true }),
     );
+  });
+
+  it("does not call refresh when the refresh marker is absent", async () => {
+    vi.mocked(axios.post).mockClear();
+    document.cookie = "blog-refreshable=; Max-Age=0; Path=/";
+
+    await expect(authService.restoreSession()).resolves.toBeNull();
+    expect(axios.post).not.toHaveBeenCalled();
   });
 
   it("ignores an in-flight refresh response after logout", async () => {

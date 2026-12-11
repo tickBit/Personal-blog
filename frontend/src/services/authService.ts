@@ -1,8 +1,10 @@
 import axios, { HttpStatusCode } from "axios";
 
+import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY } from "../consts/auth";
+
 const API_URL = import.meta.env.VITE_API_URL ?? "";
-const ACCESS_TOKEN_KEY = "blog_folio_access_token";
-const REFRESH_TOKEN_KEY = "blog_folio_refresh_token";
+const REFRESH_MARKER_COOKIE = "blog-refreshable";
+
 
 type TokenResponse = {
   accessToken: string;
@@ -10,11 +12,15 @@ type TokenResponse = {
 
 export const AUTH_CONNECTION_ERROR = 0;
 
+// Authentication state: the short-lived access token stays in memory, while the
+// refresh credential is kept by the browser as an HttpOnly cookie.
 let refreshPromise: Promise<string | null> | null = null;
 let accessToken: string | null = null;
 let sessionVersion = 0;
 let canRefresh = true;
 const listeners = new Set<() => void>();
+// These requests carry browser credentials for authentication; they must not
+// expose or persist the refresh token in application-owned storage.
 const authRequest = { withCredentials: true, headers: { "X-Auth-Request": "1" } };
 
 function setAccessToken(token: string | null) {
@@ -27,9 +33,15 @@ function clearLegacyTokens() {
   localStorage.removeItem(REFRESH_TOKEN_KEY);
 }
 
+function clearRefreshMarker() {
+  document.cookie = `${REFRESH_MARKER_COOKIE}=; Max-Age=0; Path=/`;
+}
+
 export const authService = {
   async login(username: string, password: string): Promise<number> {
     try {
+      // Authentication: submit credentials to exchange them for an access token.
+      // Authorization is enforced later by protected API endpoints.
       const response = await axios.post<TokenResponse>(`${API_URL}/auth/login`, {
         username,
         password,
@@ -54,6 +66,8 @@ export const authService = {
   },
 
   async logout() {
+    // Authentication logout: immediately discard local auth state and request
+    // that the server expire its refresh credential.
     sessionVersion++;
     refreshPromise = null;
     canRefresh = false;
@@ -62,7 +76,17 @@ export const authService = {
   },
 
   isAuthenticated() {
+    // This indicates successful authentication only; it is not an authorization
+    // decision and does not grant permission to access protected resources.
     return accessToken !== null;
+  },
+
+  canRefreshSession() {
+    if (!canRefresh) return false;
+    return document.cookie
+      .split(";")
+      .map((cookie) => cookie.trim())
+      .some((cookie) => cookie === `${REFRESH_MARKER_COOKIE}=1`);
   },
 
   subscribe(listener: () => void) {
@@ -71,13 +95,17 @@ export const authService = {
   },
 
   restoreSession() {
+    // Never restore legacy tokens from localStorage: authentication is restored
+    // by the refresh cookie, and the access token is rebuilt in memory.
     clearLegacyTokens();
     return this.getAccessToken();
   },
 
   async getAccessToken() {
+    // Authentication: validate or refresh the access-token credential before
+    // API calls. Each protected endpoint remains responsible for authorization.
     if (accessToken && !isExpired(accessToken)) return accessToken;
-    if (!canRefresh) return null;
+    if (!this.canRefreshSession()) return null;
 
     // Reuse one refresh request when several API calls need a token at once.
     if (!refreshPromise) {
@@ -95,6 +123,7 @@ export const authService = {
             setAccessToken(null);
             if (axios.isAxiosError(error) && [401, 403].includes(error.response?.status ?? 0)) {
               canRefresh = false;
+              clearRefreshMarker();
             }
           }
           return null;
