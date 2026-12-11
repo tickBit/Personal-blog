@@ -1,5 +1,6 @@
-import { PAGE_SIZE } from "@/App";
+import { PAGE_SIZE } from "@/consts/post";
 import { Post } from "../types";
+import { emojiList } from "@/consts/emoji";
 
 interface Props {
   posts: Post[];
@@ -8,8 +9,6 @@ interface Props {
   onPageChange: (page: number) => void;
   onRead: (id: string) => void;
 }
-
-const emojiList = ["😄", "😇", "😍", "😎", "🥳", "😞", "😐"];
 
 export default function PostList({
   posts,
@@ -138,7 +137,7 @@ function PostRow({
             </div>
           </div>
           <div className="flex justify-items-centery gap-4">
-              {post.emojis.map((alpha, index) => {
+              {post.emojis && post.emojis.map((alpha, index) => {
                 const emoji = emojiList[index];
                 if (!emoji) return null;
 
@@ -172,3 +171,4 @@ function formatDate(iso: string) {
     day: "numeric",
   });
 }
+
