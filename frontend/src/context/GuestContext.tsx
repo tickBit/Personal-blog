@@ -8,6 +8,8 @@ import {
   type PropsWithChildren,
 } from "react";
 
+import { STORAGE_KEY } from '../consts/auth';
+
 type GuestContextValue = {
   guestId: string | null;
   setGuestId: Dispatch<SetStateAction<string | null>>;
@@ -16,8 +18,6 @@ type GuestContextValue = {
   isAnswered: boolean;
   setIsAnswered: Dispatch<SetStateAction<boolean>>;
 };
-
-export const STORAGE_KEY = "portfolio-blog-site-guest";
 
 const GuestContext = createContext<GuestContextValue | undefined>(undefined);
 
