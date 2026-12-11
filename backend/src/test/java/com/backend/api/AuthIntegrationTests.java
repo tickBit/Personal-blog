@@ -59,7 +59,11 @@ class AuthIntegrationTests {
 				.andExpect(jsonPath("$.refreshToken").doesNotExist())
 				.andExpect(cookie().httpOnly("__Secure-blog-refresh", true))
 				.andExpect(cookie().secure("__Secure-blog-refresh", true))
-				.andExpect(cookie().sameSite("__Secure-blog-refresh", "Strict"));
+				.andExpect(cookie().sameSite("__Secure-blog-refresh", "Strict"))
+				.andExpect(cookie().value("blog-refreshable", "1"))
+				.andExpect(cookie().httpOnly("blog-refreshable", false))
+				.andExpect(cookie().secure("blog-refreshable", true))
+				.andExpect(cookie().path("blog-refreshable", "/"));
 	}
 
 	@Test
@@ -110,7 +114,10 @@ class AuthIntegrationTests {
 		mockMvc.perform(post("/auth/logout").header("X-Auth-Request", "1"))
 				.andExpect(status().isNoContent())
 				.andExpect(cookie().maxAge("__Secure-blog-refresh", 0))
-				.andExpect(cookie().path("__Secure-blog-refresh", "/auth"));
+				.andExpect(cookie().path("__Secure-blog-refresh", "/auth"))
+				.andExpect(cookie().value("blog-refreshable", ""))
+				.andExpect(cookie().maxAge("blog-refreshable", 0))
+				.andExpect(cookie().path("blog-refreshable", "/"));
 	}
 
 	@Test
