@@ -1,10 +1,9 @@
 import axios, { HttpStatusCode } from "axios";
 
 import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY } from "../consts/auth";
+import { REFRESH_MARKER_COOKIE } from "../consts/auth";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "";
-const REFRESH_MARKER_COOKIE = "blog-refreshable";
-
 
 type TokenResponse = {
   accessToken: string;
