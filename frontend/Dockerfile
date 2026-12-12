@@ -2,16 +2,6 @@ FROM node:26.14.0-trixie-slim AS build
 
 WORKDIR /app
 
-ARG VITE_FIRST_NAME
-ARG VITE_LAST_NAME
-ARG VITE_EMAIL
-ARG VITE_API_URL
-
-ENV VITE_FIRST_NAME=$VITE_FIRST_NAME \
-    VITE_LAST_NAME=$VITE_LAST_NAME \
-    VITE_EMAIL=$VITE_EMAIL \
-    VITE_API_URL=$VITE_API_URL
-
 RUN npm install --global pnpm@10.30.3
 
 COPY package.json pnpm-lock.yaml ./
