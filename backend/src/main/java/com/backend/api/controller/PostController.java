@@ -21,8 +21,11 @@ import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.validation.Valid;
 
-import com.backend.api.DTO.EmojiDto;
-import com.backend.api.DTO.EmojiAmountDTO;
+import com.backend.api.dto.EmojiAmountDTO;
+import com.backend.api.dto.EmojiDto;
+import com.backend.api.dto.PageResponse;
+import com.backend.api.dto.PostRequest;
+import com.backend.api.dto.PostResponse;
 import com.backend.api.entity.Post;
 import com.backend.api.service.PostService;
 @RestController
