@@ -1,4 +1,4 @@
-package com.backend.api.DTO;
+package com.backend.api.dto;
 
 public class LoginRequest {
     private String username;
