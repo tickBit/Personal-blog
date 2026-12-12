@@ -1,8 +1,8 @@
 import { NewPost, Post } from "@/types";
 import axios, { AxiosError, HttpStatusCode } from "axios";
 import { authService } from "./authService";
+import { PAGE_SIZE } from "@/consts/post";
 
-const PAGE_SIZE = 5;
 const BASE_URL = `${import.meta.env.VITE_API_URL ?? ""}/api`;
 
 const authHeaders = async () => ({
