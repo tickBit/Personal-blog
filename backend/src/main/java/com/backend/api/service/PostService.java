@@ -10,8 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.backend.api.controller.PageResponse;
-import com.backend.api.controller.PostResponse;
+import com.backend.api.dto.PageResponse;
+import com.backend.api.dto.PostResponse;
 import com.backend.api.entity.Emoji;
 import com.backend.api.entity.Post;
 import com.backend.api.repository.PostRepository;

@@ -9,7 +9,7 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.backend.api.DTO.LoginRequest;
+import com.backend.api.dto.LoginRequest;
 import com.backend.api.config.JwtTokenUtil;
 import com.backend.api.service.AuthService;
  
