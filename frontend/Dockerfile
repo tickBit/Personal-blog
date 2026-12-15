@@ -1,4 +1,4 @@
-FROM node:26.14.0-trixie-slim AS build
+FROM node:26.15.0-alpine3.25 AS build
 
 WORKDIR /app
 
