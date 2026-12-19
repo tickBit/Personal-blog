@@ -36,7 +36,7 @@ public class PostController {
     
     private static final int MAX_LENGTH_OF_TITLE = 128;
     private static final int MAX_LENGTH_OF_EXCERPT = 1024;
-    private static final int MAX_PAGE_SIZE = 100;
+    private static final int MAX_PAGE_SIZE = 10;
     private static final int MAX_LENGTH_OF_COVER_IMAGE_URL = 384;
     private static final int MAX_LENGTH_OF_BODY = 4096;
     private static final int MAX_AMOUNT_OF_TAGS = 5;
