@@ -71,6 +71,46 @@ class PostReactionIntegrationTests {
 	}
 
 	@Test
+	void missingEmojiReturnsBadRequest() throws Exception {
+		Post savedPost = postRepository.save(postEntity("missing-reaction"));
+
+		mockMvc.perform(post("/api/posts/{id}/reactions", savedPost.getId())
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{}"))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void nullEmojiReturnsBadRequest() throws Exception {
+		Post savedPost = postRepository.save(postEntity("null-reaction"));
+
+		mockMvc.perform(post("/api/posts/{id}/reactions", savedPost.getId())
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"emoji\":null}"))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void blankEmojiReturnsBadRequest() throws Exception {
+		Post savedPost = postRepository.save(postEntity("blank-reaction"));
+
+		mockMvc.perform(post("/api/posts/{id}/reactions", savedPost.getId())
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"emoji\":\"   \"}"))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void unsupportedEmojiReturnsBadRequest() throws Exception {
+		Post savedPost = postRepository.save(postEntity("unsupported-reaction"));
+
+		mockMvc.perform(post("/api/posts/{id}/reactions", savedPost.getId())
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"emoji\":\"🤔\"}"))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
 	void adminCanReadReactionAmounts() throws Exception {
 		Post savedPost = postRepository.save(postEntity("reaction-values"));
 
