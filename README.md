@@ -5,7 +5,7 @@ I'll add also some screenshots later.
 
 ## Architecture Diagram
 
-The Personal Blog is a containerized React and Spring Boot application. The browser communicates through reverse proxies with a stateless REST API backed by PostgreSQL, while JWT and secure refresh cookies provide browser session authentication.
+The Personal Blog uses separate frontend and backend images. The browser loads the React app and sends same-origin `/api` and `/auth` requests to the frontend Nginx, which proxies those requests through the backend Nginx to the Spring Boot API. PostgreSQL runs in its own container.
 
 ### Application Architecture
 
@@ -37,22 +37,28 @@ flowchart TD
     end
 
     subgraph Containers["Docker Compose"]
-        FrontContainer["Frontend Container"]
-        BackContainer["Backend Container"]
+        FrontContainer["Frontend Image and Container"]
+        ApiProxyContainer["Backend Nginx Container"]
+        BackContainer["Backend Image and Container"]
+        DatabaseContainer["PostgreSQL Container"]
         TestRunner["Vitest and Maven Tests"]
     end
 
-    Browser -->|"loads static files"| FrontNginx
+    Browser -->|"page and static assets"| FrontNginx
     FrontNginx -->|"serves SPA"| ReactApp
-    ReactApp -->|"REST and auth requests"| ApiNginx
+    Browser -->|"same-origin /api and /auth"| FrontNginx
+    FrontNginx -->|"Docker network proxy"| ApiNginx
     E2E -->|"browser flows"| FrontNginx
     ApiNginx -->|"rate limited proxy"| REST
     REST -->|"authenticated operations"| Security
     Security -->|"authorizes"| Services
     Services -->|"domain operations"| JPA
     JPA -->|"JDBC"| Postgres
-    FrontContainer -.->|"hosts"| FrontNginx
-    BackContainer -.->|"hosts"| REST
+    FrontContainer -.->|"contains"| FrontNginx
+    FrontContainer -.->|"static build"| ReactApp
+    ApiProxyContainer -.->|"runs"| ApiNginx
+    BackContainer -.->|"runs"| REST
+    DatabaseContainer -.->|"runs"| Postgres
     TestRunner -.->|"validates"| ReactApp
     TestRunner -.->|"validates"| REST
 ```
@@ -79,6 +85,6 @@ flowchart TD
 
 ### Key Architectural Decisions
 
-- The frontend is a single-page React application served by Nginx, with API calls routed through an environment-configurable API URL.
+- The frontend is a single-page React application served by Nginx. It proxies same-origin `/api` and `/auth` requests to the backend Nginx service over the Docker network.
 - Spring Security uses short-lived access tokens in memory and an HttpOnly Secure refresh cookie, with authorization enforced on protected REST endpoints.
 - Post reactions use atomic database updates and pessimistic locking as a fallback for legacy posts to preserve concurrent counter correctness.
