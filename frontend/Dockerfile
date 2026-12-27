@@ -1,4 +1,4 @@
-FROM node:26.15.0-alpine3.25 AS build
+FROM node:26.15.1-alpine3.25 AS build
 
 WORKDIR /app
 
@@ -11,7 +11,7 @@ COPY . .
 
 RUN pnpm build
 
-FROM nginx:1.31.10-trixie
+FROM nginx:1.31.11-alpine-slim
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build --chown=nginx:nginx /app/dist /usr/share/nginx/html
