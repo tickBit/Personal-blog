@@ -21,7 +21,8 @@ export function Header({
     "This site is a portfolio project in web development. Feel free to look around and read and react to the blog posts.";
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 mx-auto max-w-3xl bg-[var(--background)] px-4 pt-5 pb-4 sm:px-6 sm:pt-10 sm:pb-8">
+    <header className="fixed inset-x-0 top-0 z-50 bg-[var(--color-header)]">
+      <div className="mx-auto max-w-3xl px-4 pt-5 pb-4 sm:px-6 sm:pt-10 sm:pb-8">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3 sm:items-baseline sm:pb-5">
         <button
           onClick={onHome}
@@ -91,6 +92,7 @@ export function Header({
         <div className="w-max whitespace-nowrap animate-marquee motion-reduce:animate-none">
           {SCROLL_TEXT}
         </div>
+      </div>
       </div>
     </header>
   );
