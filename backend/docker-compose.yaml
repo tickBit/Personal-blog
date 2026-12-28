@@ -33,6 +33,8 @@ services:
 
   nginx:
     image: nginx:alpine
+    depends_on:
+      - blog
     logging:
       driver: local
       options:
