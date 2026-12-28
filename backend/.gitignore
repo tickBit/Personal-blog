@@ -36,3 +36,6 @@ nginx/certs/
 *.key
 *.pem
 .env
+
+certbot/
+letsencrypt/
