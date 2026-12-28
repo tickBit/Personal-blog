@@ -396,7 +396,7 @@ function renderBody(body: string) {
         </blockquote>
       );
     }
-    if (block.startsWith("**") && block.endsWith("**")) {
+    if (block.startsWith("##") && block.endsWith("\n")) {
       return (
         <h3
           key={i}
@@ -407,22 +407,38 @@ function renderBody(body: string) {
         </h3>
       );
     }
+    
+    // handle bold text
+    if (block.includes("**")) {
+      const boldStart = block.indexOf("**");
+      const boldEnd = block.lastIndexOf("**");
+      
+      let boldText = "";
+      for (let i = boldStart + 2; i < boldStart + boldEnd; i++) {
+        boldText+= block[i];
+      }
+      return (
+        <strong key={boldEnd.toString()+"b"}>{boldText}</strong>
+      )
+
+    } else {
+      
     if (block.includes("*")) {
       let italicText = "";
       let start = 0, end = -1, textStart = 0;
       let italics: Italics[] = [];
-      
+          
       for (let i = 0; i < block.length; i++) {
-        
+            
         if (block[i] === "*" && i !== end) {
           start = i + 1;
-          
+              
           for (let j = i + 1; j < block.length; j++) {
             italicText += block[j];
             if (block[j] === "*") {
               italicText = italicText.slice(0, -1);
               end = j;
-              
+                  
               italics.push({
                 textStart: textStart,
                 start: start,
@@ -431,10 +447,10 @@ function renderBody(body: string) {
               italicText = "";
               textStart = j + 1;
               break;
+              }
             }
           }
         }
-      }
       // print all *emphasized* text areas as emphasized in a paragraph
       return (<div key={i}>
         {italics.length > 0 && italics.map((it, index) => (<span key={i.toString() + index.toString()}>
@@ -444,8 +460,9 @@ function renderBody(body: string) {
         </span>
         ))}
       </div>
-      )
-    } 
+      );
+    }
+  }
     if (block.includes("\n- ")) {
       const [heading, ...items] = block.split("\n- ");
       return (
