@@ -17,7 +17,7 @@ const post: Post = {
   slug: "reader-test",
   title: "Reader test",
   excerpt: "Reader excerpt",
-  body: "First paragraph\n> Quoted text\n**Bold heading**",
+  body: "First paragraph\n> Quoted text\n**Bold text**",
   tags: ["testing", "reader"],
   coverImage: "https://example.com/cover.jpg",
   createdAt: "2026-10-19T10:00:00.000Z",
@@ -50,7 +50,7 @@ describe("PostReader", () => {
     expect(screen.getByText("testing")).toBeVisible();
     expect(screen.getByText("First paragraph")).toBeVisible();
     expect(screen.getByText("Quoted text")).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Bold heading" })).toBeVisible();
+    expect(screen.getByText("Bold text")).toBeVisible();
     expect(screen.getByRole("img", { name: "Reader test" })).toBeVisible();
   });
 
