@@ -29,20 +29,20 @@ export function Header({
           className="group flex flex-col gap-0.5 text-left cursor-pointer"
         >
           <span
-            className="font-serif text-2xl font-semibold tracking-tight text-[var(--foreground)] group-hover:text-[var(--accent)] transition-colors"
+            className="font-serif text-2xl font-semibold tracking-tight text-[var(--header-foreground)] group-hover:text-[var(--accent)] transition-colors"
             style={{ fontFamily: "var(--font-serif)" }}
           >
             Full-stack Notes
           </span>
           <span
-            className="text-[11px] tracking-[0.12em] uppercase text-[var(--muted-foreground)]"
+            className="text-[11px] tracking-[0.12em] uppercase text-[var(--header-muted)]"
             style={{ fontFamily: "var(--font-mono)" }}
           >
             A Portfolio Project
           </span>
         </button>
         {error === true ? (
-           <div className="flex flex bg-red-100 items-right gap-4 text-[var(--muted-foreground)] transition-colors border-[var(--border)] px-3 py-1.5">
+           <div className="flex flex bg-red-100 items-right gap-4 text-[var(--header-muted)] transition-colors border-[var(--border)] px-3 py-1.5">
             Status:
             <div>
               {errorMessage}
@@ -50,7 +50,7 @@ export function Header({
            </div>
                     )
                   : (
-           <div className="flex flex bg-green-100 items-right gap-4 text-[var(--muted-foreground)] transition-colors border border-[var(--border)] px-3 py-1.5">
+           <div className="flex flex bg-green-100 items-right gap-4 text-[var(--header-muted)] transition-colors border border-[var(--border)] px-3 py-1.5">
             Status:
             <div>
               Ok.
@@ -63,14 +63,14 @@ export function Header({
             {showNew && (
               <button
                 onClick={onNew}
-                className="flex items-center gap-1.5 text-[11px] tracking-[0.1em] uppercase text-[var(--muted-foreground)] hover:text-[var(--accent)] transition-colors cursor-pointer border border-[var(--border)] hover:border-[var(--accent)] px-3 py-1.5"
+                className="flex items-center gap-1.5 text-[11px] tracking-[0.1em] uppercase text-[var(--header-foreground)] hover:text-[var(--accent)] transition-colors cursor-pointer border border-[var(--border)] hover:border-[var(--accent)] px-3 py-1.5"
                 style={{ fontFamily: "var(--font-mono)" }}
               >
                 <span>+</span>
                 <span>New Post</span>
               </button>
             )}
-            <button onClick={onLogout} className="text-[11px] uppercase tracking-[0.1em] text-[var(--muted-foreground)] hover:text-[var(--accent)] cursor-pointer">
+            <button onClick={onLogout} className="text-[11px] uppercase tracking-[0.1em] text-[var(--header-foreground)] hover:text-[var(--accent)] cursor-pointer">
               Sign out
             </button>
           </div>
@@ -78,7 +78,7 @@ export function Header({
         {!authenticated && (
         <div className="flex items-right gap-4">
           <button onClick={ onContact }
-            className="flex items-center gap-1.5 text-[11px] tracking-[0.1em] uppercase text-[var(--muted-foreground)] hover:text-[var(--accent)] transition-colors cursor-pointer border border-[var(--border)] hover:border-[var(--accent)] px-3 py-1.5"
+            className="flex items-center gap-1.5 text-[11px] tracking-[0.1em] uppercase text-[var(--header-foreground)] hover:text-[var(--accent)] transition-colors cursor-pointer border border-[var(--border)] hover:border-[var(--accent)] px-3 py-1.5"
             style={{ fontFamily: "var(--font-mono)" }}
           >
           <span>
@@ -88,7 +88,7 @@ export function Header({
         </div>
         )}
       </div>
-      <div className="mt-2 w-full min-w-0 overflow-hidden text-[11px] tracking-[0.1em] uppercase text-[var(--muted-foreground)]">
+      <div className="mt-2 w-full min-w-0 overflow-hidden text-[11px] tracking-[0.1em] uppercase text-[var(--header-muted)]">
         <div className="w-max whitespace-nowrap animate-marquee motion-reduce:animate-none">
           {SCROLL_TEXT}
         </div>
