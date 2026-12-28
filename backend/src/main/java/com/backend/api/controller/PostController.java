@@ -101,18 +101,27 @@ public class PostController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Post> updatePost(
+    public ResponseEntity<PostResponse> updatePost(
             @PathVariable Long id,
             @Valid @RequestBody PostRequest request) {
-        
-        if (id == null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);        
-        if (postRepository.findById(id) == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-        if (!validate(request)) return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
-
-        if (postService.updatePost(id, request.title(), request.excerpt(), request.body(), request.tags(), request.coverImage()) == null) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        if (!validate(request)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
         }
-        return ResponseEntity.status(HttpStatus.CREATED).body(postService.updatePost(id, request.title(), request.excerpt(), request.body(), request.tags(), request.coverImage()));
+
+        Post updatedPost = postService.updatePost(
+                id, request.title(), request.excerpt(), request.body(), request.tags(), request.coverImage());
+        PostResponse response = new PostResponse(
+                String.valueOf(updatedPost.getId()),
+                updatedPost.getSlug(),
+                updatedPost.getTitle(),
+                updatedPost.getExcerpt(),
+                updatedPost.getBody(),
+                updatedPost.getTags(),
+                updatedPost.getCoverImage(),
+                updatedPost.getCreatedAt(),
+                updatedPost.getUpdatedAt(),
+                updatedPost.getEmojiAlphas());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @DeleteMapping("/{id}")
