@@ -4,7 +4,8 @@
 /* Tailwind breakpoint utilities use these shared design variables so responsive
    layouts stay consistent with the blog's existing warm, editorial palette. */
 @theme inline {
-  --color-background: var(--background);
+  /* Make header a bit darker than the body text for contrast */
+  --color-header: var(--header);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -41,6 +42,7 @@
 }
 
 :root {
+  --header: #ece8dd;
   --background: #f5f0e8;
   --foreground: #1a1612;
   --card: #ede8dc;
