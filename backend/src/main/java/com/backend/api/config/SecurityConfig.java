@@ -43,16 +43,7 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
 
-        // Public API endpoints
-        CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(Arrays.asList("*"));
-        config.setAllowedMethods(Arrays.asList("*"));
-        config.setAllowedHeaders(Arrays.asList("*"));
-        config.setAllowCredentials(false);
-
-        source.registerCorsConfiguration("/**", config);
-
-        // Authentication endpoints
+        // Authentication endpoints must be registered before the catch-all rule.
         CorsConfiguration authConfig = new CorsConfiguration();
         authConfig.setAllowedOrigins(Arrays.asList(frontendOrigin));
         authConfig.setAllowedMethods(Arrays.asList("POST"));
@@ -61,6 +52,15 @@ public class SecurityConfig {
         authConfig.setAllowCredentials(true);
 
         source.registerCorsConfiguration("/auth/**", authConfig);
+
+        // Public API endpoints
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(Arrays.asList("*"));
+        config.setAllowedMethods(Arrays.asList("*"));
+        config.setAllowedHeaders(Arrays.asList("*"));
+        config.setAllowCredentials(false);
+
+        source.registerCorsConfiguration("/**", config);
 
         return source;
     }
