@@ -54,6 +54,25 @@ describe("PostReader", () => {
     expect(screen.getByRole("img", { name: "Reader test" })).toBeVisible();
   });
 
+  it("renders single and double asterisks as React emphasis elements", () => {
+    const { container } = render(
+      <GuestProvider>
+        <PostReader
+          post={{ ...post, body: "Plain *italic* and **bold** text", emojis: [...post.emojis] }}
+          deleteConfirm={false}
+          onCancelDelete={vi.fn()}
+          onReaction={vi.fn().mockResolvedValue(200)}
+          onDeleteReactions={vi.fn()}
+          onGetEmojiAmounts={vi.fn().mockResolvedValue([1, 0, 0, 0, 0, 0, 0])}
+          onSetAmountEmoji={vi.fn().mockResolvedValue(200)}
+        />
+      </GuestProvider>,
+    );
+
+    expect(container.querySelector("em")).toHaveTextContent("italic");
+    expect(container.querySelector("strong")).toHaveTextContent("bold");
+  });
+
   it("supports edit and delete confirmation actions", async () => {
     const user = userEvent.setup();
     const onEdit = vi.fn();

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { Post } from "../types";
 import Dialog from "./Dialog";
 import { useGuestAuth } from "@/context/GuestContext";
@@ -386,6 +386,38 @@ function formatDate(iso: string) {
   });
 }
 
+function renderInlineMarkdown(text: string): ReactNode[] {
+  const nodes: ReactNode[] = [];
+  // Match **bold** before *italic*, and capture the text inside each marker.
+  const pattern = /\*\*([^*]+)\*\*|\*([^*]+)\*/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = pattern.exec(text)) !== null) {
+    // Preserve plain text that appears before the matched Markdown.
+    if (match.index > lastIndex) {
+      nodes.push(text.slice(lastIndex, match.index));
+    }
+
+    if (match[1] !== undefined) {
+      // Double asterisks produce a React <strong> element.
+      nodes.push(<strong key={match.index}>{match[1]}</strong>);
+    } else {
+      // Single asterisks produce a React <em> element.
+      nodes.push(<em key={match.index}>{match[2]}</em>);
+    }
+
+    lastIndex = pattern.lastIndex;
+  }
+
+  // Add any remaining plain text after the final match.
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex));
+  }
+
+  return nodes;
+}
+
 function renderBody(body: string) {
   const paragraphs = body.split(/\n/);
   return paragraphs.map((block, i) => {
@@ -407,62 +439,15 @@ function renderBody(body: string) {
         </h3>
       );
     }
-    
-    // handle bold text
-    if (block.includes("**")) {
-      const boldStart = block.indexOf("**");
-      const boldEnd = block.lastIndexOf("**");
-      
-      let boldText = "";
-      for (let i = boldStart + 2; i < boldStart + boldEnd; i++) {
-        boldText+= block[i];
-      }
-      return (
-        <strong key={boldEnd.toString()+"b"}>{boldText}</strong>
-      )
 
-    } else {
-      
-    if (block.includes("*")) {
-      let italicText = "";
-      let start = 0, end = -1, textStart = 0;
-      let italics: Italics[] = [];
-          
-      for (let i = 0; i < block.length; i++) {
-            
-        if (block[i] === "*" && i !== end) {
-          start = i + 1;
-              
-          for (let j = i + 1; j < block.length; j++) {
-            italicText += block[j];
-            if (block[j] === "*") {
-              italicText = italicText.slice(0, -1);
-              end = j;
-                  
-              italics.push({
-                textStart: textStart,
-                start: start,
-                text: italicText
-              });
-              italicText = "";
-              textStart = j + 1;
-              break;
-              }
-            }
-          }
-        }
-      // print all *emphasized* text areas as emphasized in a paragraph
-      return (<div key={i}>
-        {italics.length > 0 && italics.map((it, index) => (<span key={i.toString() + index.toString()}>
-          {block.slice(it.textStart, it.start - 1)}
-          <em>{it.text}</em>
-          {index === italics.length - 1 && block.slice(it.start + 1 + it.text.length, block.length) }
-        </span>
-        ))}
-      </div>
+    if (block.includes("*") || block.includes("~")) {
+      return (
+        <div key={i}>
+          {renderInlineMarkdown(block)}
+        </div>
       );
     }
-  }
+  
     if (block.includes("\n- ")) {
       const [heading, ...items] = block.split("\n- ");
       return (
