@@ -19,12 +19,6 @@ interface Props {
   onSetAmountEmoji: (id: string, selected: number, value: number) => Promise<number | number[]>;
 }
 
-type Italics = {
-  textStart: number,
-  start: number,
-  text: string,
-};
-
 export default function PostReader({
   authenticated = false,
   post,
