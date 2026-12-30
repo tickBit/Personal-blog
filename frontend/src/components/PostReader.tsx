@@ -440,7 +440,7 @@ function renderBody(body: string) {
       );
     }
 
-    if (block.includes("*") || block.includes("~")) {
+    if (block.includes("*") || block.includes("**")) {
       return (
         <div key={i}>
           {renderInlineMarkdown(block)}
