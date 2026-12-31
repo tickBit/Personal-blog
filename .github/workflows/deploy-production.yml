@@ -140,19 +140,24 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
-      - name: Debug SSH host configuration
-        env:
-          SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
-          SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
-          SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT }}
+      - name: Debug known_hosts format
         run: |
-          echo "Known host fingerprints:"
-          ssh-keygen -lf ~/.ssh/known_hosts
+          echo "Known hosts file metadata:"
+          ls -l ~/.ssh/known_hosts
+
+          echo "Number of lines:"
+          wc -l ~/.ssh/known_hosts
+
+          echo "Known hosts structure:"
+          awk '{print "Fields:", NF, "| Host:", $1, "| Key type:", $2}' ~/.ssh/known_hosts
 
           echo "SSH connection settings:"
           ssh -G -p "${SSH_PORT:-22}" "$SSH_USER@$SSH_HOST" \
             | grep -E '^(hostname|port|user|hostkeyalias|userknownhostsfile) '
-
+        env:
+          SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
+          SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT }}
       - name: Deploy on server
         env:
           SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
