@@ -132,7 +132,8 @@ jobs:
           SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
         run: |
-          install -m 700 -d ~/.ssh
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
 
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
@@ -140,6 +141,9 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
+      - name: Verify SSH private key
+        run: |
+            ssh-keygen -y -f ~/.ssh/id_ed25519 | ssh-keygen -lf -
       - name: Debug SSH host key matching
         env:
           SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
@@ -163,14 +167,18 @@ jobs:
 
           echo "Known hosts file:"
           wc -l ~/.ssh/known_hosts
+
       - name: Deploy on server
         env:
           SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
           SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
           SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT }}
           IMAGE_TAG: ${{ github.sha }}
+        
         run: |
-          ssh -p "${SSH_PORT:-22}" \
-            -o BatchMode=yes \
-            "$SSH_USER@$SSH_HOST" \
-            "sudo -n /usr/local/sbin/deploy-portfolio '$IMAGE_TAG'"
+          ssh -i ~/.ssh/id_ed25519 \
+          -p "${SSH_PORT:-22}" \
+          -o IdentitiesOnly=yes \
+          -o BatchMode=yes \
+          "$SSH_USER@$SSH_HOST" \
+          "sudo -n /usr/local/sbin/deploy-portfolio '$IMAGE_TAG'"
