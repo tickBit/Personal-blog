@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { NewPost, Post } from "../types";
 import { postService } from "@/services/postService";
 import { HttpStatusCode } from "axios";
@@ -19,6 +19,7 @@ export default function PostEditor({ post, page, onSave, onCancel }: Props) {
   const [tagsInput, setTagsInput] = useState(post?.tags.join(", ") ?? "");
   const [coverImage, setCoverImage] = useState(post?.coverImage ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSaving, setIsSaving] = useState<Boolean>(false);
   
   const validate = useCallback(() => {
     const e: Record<string, string> = {};
@@ -29,27 +30,30 @@ export default function PostEditor({ post, page, onSave, onCancel }: Props) {
     return Object.keys(e).length === 0;
   }, [title, excerpt, body]);
   
-  const save = async (id: string, post: NewPost, page: number): Promise<DataOrError> => {
+  const save = async (id: string, post: NewPost, page: number): Promise<DataOrError | undefined> => {
     if (!validate()) return { data: HttpStatusCode.BadRequest };
 
-    const response = await postService.savePost(id, post, page);
-
-    if (typeof(response) === "number") {
+    setIsSaving(true);
+    try {
+      const response = await postService.savePost(id, post, page);
       return { data: response };
+    } finally {
+      setIsSaving(false);
     }
-
-    return { data: response as Post };
   };
   
   const postNew = async (newPost: NewPost, page: number): Promise<DataOrError> => {
     if (!validate()) return { data: HttpStatusCode.BadRequest };
 
+    setIsSaving(true);
     const response = await postService.postNew(page, newPost);
 
     if (typeof(response) === "number") {
+      setIsSaving(false);
       return { data: response };
     }
 
+    setIsSaving(false);
     return { data: response as Post };
   };
   
@@ -70,17 +74,21 @@ export default function PostEditor({ post, page, onSave, onCancel }: Props) {
 
     const result = isEditing ? await save(post!.id, newPost, page) : await postNew(newPost, page);
 
-    if (typeof(result.data) === "number") {
-      return result.data;
+    if (typeof(result!.data) === "number") {
+      return result!.data;
     }
 
-    if (result.data && typeof result.data === "object") {
-      onSave(result.data as Post);
+    if (result!.data && typeof result!.data === "object") {
+      onSave(result!.data as Post);
     }
   }, [validate, title, excerpt, body, tagsInput, coverImage, onSave, post]);
 
   const isEditing = post !== null;
 
+  useEffect(() => {
+    
+  }, [isSaving]);
+  
   return (
     <div className="pt-10">
       {/* Stack the editor heading and cancel action on phones, then use the normal side-by-side layout. */}
@@ -161,6 +169,7 @@ export default function PostEditor({ post, page, onSave, onCancel }: Props) {
       </div>
 
       <div className="mt-12 pt-8 border-t border-[var(--border)] flex items-center gap-4">
+        {!isSaving && (
         <button
           onClick={(e) => handleSubmit(isEditing, page)}
           className="text-[11px] tracking-[0.1em] uppercase bg-[var(--primary)] text-[var(--primary-foreground)] px-6 py-2.5 hover:bg-[var(--accent)] transition-colors cursor-pointer"
@@ -168,6 +177,16 @@ export default function PostEditor({ post, page, onSave, onCancel }: Props) {
         >
           {isEditing ? "Save Changes" : "Publish Post"}
         </button>
+        )}
+        {isSaving && (
+          <button
+            disabled
+            className="text-[11px] tracking-[0.1em] uppercase bg-[var(--primary)] text-[var(--primary-foreground)] px-6 py-2.5 cursor-not-allowed"
+            style={{ fontFamily: "var(--font-mono)" }}
+          >
+              {isEditing ? "Saving Changes..." : "Publishing Post..."}
+          </button>
+        )}
         <button
           onClick={onCancel}
           className="text-[11px] tracking-[0.1em] uppercase text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors border border-[var(--border)] px-4 py-2.5 hover:border-[var(--foreground)] cursor-pointer"
