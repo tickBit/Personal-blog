@@ -17,6 +17,22 @@ const post: Post = {
 };
 
 describe("PostList", () => {
+  it("shows a loading state instead of the empty state while posts are loading", () => {
+    render(
+      <PostList
+        posts={[]}
+        isLoading
+        page={0}
+        totalElements={0}
+        onPageChange={vi.fn()}
+        onRead={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent("Loading posts...");
+    expect(screen.queryByText("No posts.")).not.toBeInTheDocument();
+  });
+
   it("shows an empty state when there are no posts", () => {
     render(
       <PostList

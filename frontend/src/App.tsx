@@ -27,6 +27,7 @@ const initialView = (): View =>
 
 export default function App() {
   const [posts, setPosts] = useState<Post[]>([]);
+  const [isLoadingPosts, setIsLoadingPosts] = useState(true);
   const [view, setView] = useState<View>(initialView);
   const authenticated = useSyncExternalStore(authService.subscribe, authService.isAuthenticated);
 
@@ -148,27 +149,32 @@ export default function App() {
   }
 
   const readPosts = async (page: number) => {
-    const response = await postService.readPosts(page, PAGE_SIZE);
+    setIsLoadingPosts(true);
+    try {
+      const response = await postService.readPosts(page, PAGE_SIZE);
 
-    if (typeof response === "number") {
+      if (typeof response === "number") {
+        setError(true);
+        setErrorMessage("Could not fetch the posts.");
+        setPosts([]);
+        return;
+      }
+
+      if (response && typeof response === "object" && "data" in response) {
+        const payload = response.data as { totalElements?: number; content?: Post[] };
+        const content = Array.isArray(payload.content) ? payload.content : [];
+
+        setError(false);
+        setTotalPosts(payload.totalElements ?? 0);
+        setPosts(content);
+        return;
+      }
+
       setError(true);
-      setErrorMessage("Could not fetch the posts.");
       setPosts([]);
-      return;
+    } finally {
+      setIsLoadingPosts(false);
     }
-
-    if (response && typeof response === "object" && "data" in response) {
-      const payload = response.data as { totalElements?: number; content?: Post[] };
-      const content = Array.isArray(payload.content) ? payload.content : [];
-
-      setError(false);
-      setTotalPosts(payload.totalElements ?? 0);
-      setPosts(content);
-      return;
-    }
-
-    setError(true);
-    setPosts([]);
   };
     
    const handleSave = useCallback(
@@ -309,6 +315,7 @@ export default function App() {
         {view.kind === "list" && (
           <PostList
             posts={posts}
+            isLoading={isLoadingPosts}
             page={page}
             totalElements={totalPosts}
             onPageChange={setPage}

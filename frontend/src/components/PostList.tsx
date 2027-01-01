@@ -4,6 +4,7 @@ import { emojiList } from "@/consts/emoji";
 
 interface Props {
   posts: Post[];
+  isLoading?: boolean;
   page: number;
   totalElements: number;
   onPageChange: (page: number) => void;
@@ -12,6 +13,7 @@ interface Props {
 
 export default function PostList({
   posts,
+  isLoading = false,
   page,
   totalElements,
   onPageChange,
@@ -19,6 +21,19 @@ export default function PostList({
 }: Props) {
   const totalPages = Math.ceil(totalElements / 5);
   
+  if (isLoading && posts.length === 0) {
+    return (
+      <div className="pt-20 text-center" role="status" aria-live="polite">
+        <p
+          className="text-[var(--muted-foreground)] text-sm"
+          style={{ fontFamily: "var(--font-mono)" }}
+        >
+          Loading posts...
+        </p>
+      </div>
+    );
+  }
+
   if (posts.length === 0) {
     return (
       <div className="pt-20 text-center">
