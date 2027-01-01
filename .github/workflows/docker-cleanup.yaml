@@ -1,0 +1,322 @@
+
+name: Docker Hub Cleanup
+
+on:
+  schedule:
+    # Every Sunday at 03:17 UTC
+    - cron: "17 3 * * 0"
+
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview only - do not delete images"
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: read
+
+# Share the deployment lock so cleanup cannot overlap a production deployment.
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: Retain latest 5 production versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    if: github.ref == 'refs/heads/main'
+
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_CLEANUP_TOKEN: ${{ secrets.DOCKERHUB_CLEANUP_TOKEN }}
+
+      # Deletion is disabled until the repository variable is explicitly enabled.
+      DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) || vars.DOCKER_CLEANUP_ENABLED != 'true' }}
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Validate configuration
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          if [[ -z "$DOCKERHUB_USERNAME" ]]; then
+            echo "Missing DOCKERHUB_USERNAME secret."
+            exit 1
+          fi
+
+          if [[ -z "$DOCKERHUB_CLEANUP_TOKEN" ]]; then
+            echo "Missing DOCKERHUB_CLEANUP_TOKEN secret."
+            exit 1
+          fi
+
+          if [[ "$DOCKERHUB_USERNAME" != "martick" ]]; then
+            echo "Unexpected Docker Hub namespace."
+            exit 1
+          fi
+
+          echo "Dry run: $DRY_RUN"
+
+      - name: Clean up Docker Hub images
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          NAMESPACE="martick"
+          BACKEND_REPO="backend-portfolio-blog"
+          FRONTEND_REPO="frontend-portfolio-blog"
+          KEEP_COUNT=5
+
+          WORK_DIR="$RUNNER_TEMP/docker-cleanup"
+          mkdir -p "$WORK_DIR"
+
+          # Never enable shell tracing here: credentials must stay secret.
+          set +x
+
+          echo "======================================"
+          echo "Docker Hub production image cleanup"
+          echo "======================================"
+
+          # --------------------------------------------------
+          # 1. Authenticate with Docker Hub
+          # --------------------------------------------------
+
+          AUTH_RESPONSE=$(curl -fsS \
+            -X POST \
+            "https://hub.docker.com/v2/auth/token" \
+            -H "Content-Type: application/json" \
+            -d "$(jq -n \
+              --arg username "$DOCKERHUB_USERNAME" \
+              --arg secret "$DOCKERHUB_CLEANUP_TOKEN" \
+              '{identifier: $username, secret: $secret}')")
+
+          TOKEN=$(jq -er '.access_token' <<< "$AUTH_RESPONSE")
+
+          unset AUTH_RESPONSE
+
+          echo "::add-mask::$TOKEN"
+
+          echo "Docker Hub authentication successful."
+
+          # --------------------------------------------------
+          # 2. Get all tags from a repository
+          # --------------------------------------------------
+
+          get_tags() {
+            local repo="$1"
+            local output="$2"
+            local url
+
+            url="https://hub.docker.com/v2/repositories/${NAMESPACE}/${repo}/tags?page_size=100"
+
+            : > "$output"
+
+            while [[ -n "$url" ]]; do
+              local response
+
+              response=$(curl -fsS \
+                "$url" \
+                -H "Authorization: Bearer $TOKEN")
+
+              jq -c '.results[]?' <<< "$response" >> "$output"
+
+              url=$(jq -r '.next // empty' <<< "$response")
+
+              # Support relative pagination URLs as well.
+              if [[ "$url" == /* ]]; then
+                url="https://hub.docker.com${url}"
+              fi
+            done
+          }
+
+          BACKEND_JSON="$WORK_DIR/backend-tags.jsonl"
+          FRONTEND_JSON="$WORK_DIR/frontend-tags.jsonl"
+
+          get_tags "$BACKEND_REPO" "$BACKEND_JSON"
+          get_tags "$FRONTEND_REPO" "$FRONTEND_JSON"
+
+          # --------------------------------------------------
+          # 3. Identify real commits on production main
+          # --------------------------------------------------
+
+          git fetch origin main
+
+          git rev-list origin/main > "$WORK_DIR/main-commits.txt"
+
+          # Only accept tags that:
+          # - contain exactly 40 lowercase hexadecimal characters
+          # - correspond to a real commit on main
+
+          filter_main_tags() {
+            local input="$1"
+            local output="$2"
+            local raw="$WORK_DIR/raw-tags.txt"
+
+            jq -r '
+              select(.name | test("^[0-9a-f]{40}$"))
+              | [.name, .last_updated]
+              | @tsv
+            ' "$input" > "$raw"
+
+            : > "$output"
+
+            while IFS=$'\t' read -r tag updated; do
+              if grep -Fxq "$tag" "$WORK_DIR/main-commits.txt"; then
+                printf '%s\t%s\n' "$tag" "$updated" >> "$output"
+              fi
+            done < "$raw"
+          }
+
+          filter_main_tags \
+            "$BACKEND_JSON" \
+            "$WORK_DIR/backend-main.txt"
+
+          filter_main_tags \
+            "$FRONTEND_JSON" \
+            "$WORK_DIR/frontend-main.txt"
+
+          # --------------------------------------------------
+          # 4. Find releases that exist in BOTH repositories
+          # --------------------------------------------------
+
+          sort -t $'\t' -k1,1 \
+            "$WORK_DIR/backend-main.txt" \
+            > "$WORK_DIR/backend-sorted.txt"
+
+          sort -t $'\t' -k1,1 \
+            "$WORK_DIR/frontend-main.txt" \
+            > "$WORK_DIR/frontend-sorted.txt"
+
+          join -t $'\t' \
+            -1 1 -2 1 \
+            -o 1.1,1.2 \
+            "$WORK_DIR/backend-sorted.txt" \
+            "$WORK_DIR/frontend-sorted.txt" \
+            > "$WORK_DIR/common-releases.txt"
+
+          # Order by backend publication time, newest first.
+          sort -t $'\t' -k2,2r \
+            "$WORK_DIR/common-releases.txt" \
+            > "$WORK_DIR/ordered-releases.txt"
+
+          COMMON_COUNT=$(wc -l < "$WORK_DIR/ordered-releases.txt")
+
+          echo "Matching production versions: $COMMON_COUNT"
+
+          # Fail closed if there are too few matching versions.
+          # This prevents unexpected deletion if the API returns
+          # incomplete or unexpected data.
+          if (( COMMON_COUNT <= KEEP_COUNT )); then
+            echo "Five or fewer matching releases found."
+            echo "Nothing will be deleted."
+            exit 0
+          fi
+
+          # --------------------------------------------------
+          # 5. Determine versions to keep
+          # --------------------------------------------------
+
+          cut -f1 "$WORK_DIR/ordered-releases.txt" \
+            | sed -n "1,${KEEP_COUNT}p" \
+            > "$WORK_DIR/keep-shas.txt"
+
+          echo ""
+          echo "Versions to KEEP:"
+
+          cat "$WORK_DIR/keep-shas.txt"
+
+          # --------------------------------------------------
+          # 6. Determine old SHA tags in each repository
+          # --------------------------------------------------
+
+          determine_deletions() {
+            local input="$1"
+            local output="$2"
+
+            : > "$output"
+
+            while IFS=$'\t' read -r tag updated; do
+              if ! grep -Fxq "$tag" "$WORK_DIR/keep-shas.txt"; then
+                printf '%s\n' "$tag" >> "$output"
+              fi
+            done < "$input"
+          }
+
+          determine_deletions \
+            "$WORK_DIR/backend-main.txt" \
+            "$WORK_DIR/delete-backend.txt"
+
+          determine_deletions \
+            "$WORK_DIR/frontend-main.txt" \
+            "$WORK_DIR/delete-frontend.txt"
+
+          echo ""
+          echo "Backend tags eligible for deletion:"
+          cat "$WORK_DIR/delete-backend.txt"
+
+          echo ""
+          echo "Frontend tags eligible for deletion:"
+          cat "$WORK_DIR/delete-frontend.txt"
+
+          # --------------------------------------------------
+          # 7. Delete old tags
+          # --------------------------------------------------
+
+          delete_tag() {
+            local repo="$1"
+            local tag="$2"
+            local status
+
+            if [[ "$DRY_RUN" == "true" ]]; then
+              echo "[DRY RUN] Would delete ${NAMESPACE}/${repo}:${tag}"
+              return
+            fi
+
+            echo "Deleting ${NAMESPACE}/${repo}:${tag}"
+
+            status=$(curl -sS \
+              -o /dev/null \
+              -w "%{http_code}" \
+              -X DELETE \
+              "https://hub.docker.com/v2/repositories/${NAMESPACE}/${repo}/tags/${tag}/" \
+              -H "Authorization: Bearer $TOKEN")
+
+            case "$status" in
+              200|202|204)
+                echo "Deleted successfully."
+                ;;
+              404)
+                echo "Tag already absent. Continuing."
+                ;;
+              *)
+                echo "Deletion failed with HTTP status $status."
+                return 1
+                ;;
+            esac
+
+            sleep 0.2
+          }
+
+          while IFS= read -r tag; do
+            [[ -z "$tag" ]] && continue
+            delete_tag "$BACKEND_REPO" "$tag"
+          done < "$WORK_DIR/delete-backend.txt"
+
+          while IFS= read -r tag; do
+            [[ -z "$tag" ]] && continue
+            delete_tag "$FRONTEND_REPO" "$tag"
+          done < "$WORK_DIR/delete-frontend.txt"
+
+          echo ""
+          echo "======================================"
+          echo "Docker Hub cleanup completed."
+          echo "======================================"
