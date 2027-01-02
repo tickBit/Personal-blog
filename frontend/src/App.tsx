@@ -94,7 +94,7 @@ export default function App() {
       await authService.logout();
     } catch {
       setError(true);
-      setErrorMessage("Could not complete sign-out. Clear this site's cookies to finish signing out.");
+      setErrorMessage("Clear this site's cookies to finish signing out.");
     }
   };
 
