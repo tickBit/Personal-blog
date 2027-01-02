@@ -6,10 +6,16 @@ import { GuestProvider} from "./context/GuestContext";
 import { STORAGE_KEY } from "./consts/auth";
 import App from "./App";
 
-const { readPosts, login } = vi.hoisted(() => ({
-  readPosts: vi.fn(),
-  login: vi.fn(),
-}));
+const { readPosts, login, postNew, isAuthenticated, setAuthenticated } = vi.hoisted(() => {
+  let authenticated = false;
+  return {
+    readPosts: vi.fn(),
+    login: vi.fn(),
+    postNew: vi.fn(),
+    isAuthenticated: () => authenticated,
+    setAuthenticated: (value: boolean) => { authenticated = value; },
+  };
+});
 
 vi.mock("./services/postService", () => ({
   postService: {
@@ -19,13 +25,14 @@ vi.mock("./services/postService", () => ({
     reactToPost: vi.fn(),
     getAmountOfEmojis: vi.fn(),
     postAmountOfEmoji: vi.fn(),
+    postNew,
   },
 }));
 
 vi.mock("./services/authService", () => ({
   AUTH_CONNECTION_ERROR: 0,
   authService: {
-    isAuthenticated: () => false,
+    isAuthenticated,
     subscribe: () => () => {},
     restoreSession: vi.fn(),
     login,
@@ -51,6 +58,8 @@ describe("App", () => {
     localStorage.clear();
     readPosts.mockReset();
     login.mockReset();
+    postNew.mockReset();
+    setAuthenticated(false);
     window.history.pushState({}, "", "/");
   });
 
@@ -72,6 +81,37 @@ describe("App", () => {
     expect(await screen.findByText("App test post")).toBeVisible();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it("opens a newly created post when the save response contains a numeric id", async () => {
+    const user = userEvent.setup();
+    const createdPost = {
+      ...post,
+      id: 43 as unknown as string,
+      slug: "new-app-test-post",
+      title: "Newly created post",
+      body: "This post should open right away.",
+    };
+    setAuthenticated(true);
+    readPosts.mockResolvedValue({ data: { content: [], totalElements: 0 } });
+    postNew.mockResolvedValue(createdPost);
+
+    render(
+      <GuestProvider>
+        <App />
+      </GuestProvider>,
+    );
+
+    await user.click(await screen.findByRole("button", { name: /New Post/i }));
+    await user.type(screen.getByPlaceholderText("The title of your post"), createdPost.title);
+    await user.type(screen.getByPlaceholderText("A short teaser for the post…"), createdPost.excerpt);
+    await user.type(screen.getByPlaceholderText("Write the full post here…"), createdPost.body);
+    await user.click(screen.getByRole("button", { name: "Publish Post" }));
+
+    const newPostButton = await screen.findByRole("button", { name: /Newly created post/ });
+    await user.click(newPostButton);
+
+    expect(await screen.findByText("This post should open right away.")).toBeVisible();
   });
 
   it("removes the saved reaction identifier without reopening consent", async () => {

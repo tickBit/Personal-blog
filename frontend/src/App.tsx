@@ -183,8 +183,9 @@ export default function App() {
       if (view.kind === "create") {
         
         if (typeof data !== "number" && data && typeof data === "object") {
+          const savedPost = { ...data, id: String(data.id) };
           setError(false);
-          setPosts(prevPosts => [data as Post, ...prevPosts]);
+          setPosts(prevPosts => [savedPost as Post, ...prevPosts]);
         }
         navigate({ kind: "list" });
         return;
