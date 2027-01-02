@@ -24,9 +24,9 @@ export default function PostList({
 
   useEffect(() => {
 
-  }, [isLoading, posts]);
+  }, [isLoading]);
     
-  if (posts && isLoading && posts.length === 0) {
+  if (isLoading) {
     return (
       <div className="pt-20 text-center" role="status" aria-live="polite">
         <p
@@ -54,16 +54,6 @@ export default function PostList({
 
   return (
     <div className="pt-10">
-      {isLoading && (
-        <div className="mb-6 text-center" role="status" aria-live="polite">
-          <p
-            className="text-[var(--muted-foreground)] text-sm"
-            style={{ fontFamily: "var(--font-mono)" }}
-          >
-            Loading posts...
-          </p>
-        </div>
-      )}
       <div className="mb-6 text-right">
       <ol className="divide-y divide-[var(--border)]">
         {!isLoading && posts && posts.map((post, i) => (
@@ -157,9 +147,9 @@ function PostRow({
               <span className="text-[var(--border)]">·</span>
             )}
             <div className="flex gap-2">
-              {post.tags.map((tag) => (
+              {post.tags.map((tag, index) => (
                 <span
-                  key={tag}
+                  key={`${tag}-${index}`}
                   className="text-[10px] tracking-[0.08em] uppercase text-[var(--muted-foreground)] border border-[var(--border)] px-2 py-0.5"
                   style={{ fontFamily: "var(--font-mono)" }}
                 >
