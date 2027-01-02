@@ -91,6 +91,8 @@ describe("App", () => {
       slug: "new-app-test-post",
       title: "Newly created post",
       body: "This post should open right away.",
+      tags: ["as", "as"],
+      emojis: undefined as unknown as number[],
     };
     setAuthenticated(true);
     readPosts.mockResolvedValue({ data: { content: [], totalElements: 0 } });

@@ -25,6 +25,13 @@ type View =
 const initialView = (): View =>
   window.location.pathname === "/admin/login" ? { kind: "login" } : { kind: "list" };
 
+const normalizePost = (post: Post): Post => ({
+  ...post,
+  id: String(post.id),
+  tags: Array.isArray(post.tags) ? post.tags : [],
+  emojis: Array.isArray(post.emojis) ? post.emojis : [0, 0, 0, 0, 0, 0, 0],
+});
+
 export default function App() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [isLoadingPosts, setIsLoadingPosts] = useState(true);
@@ -162,7 +169,9 @@ export default function App() {
 
       if (response && typeof response === "object" && "data" in response) {
         const payload = response.data as { totalElements?: number; content?: Post[] };
-        const content = Array.isArray(payload.content) ? payload.content : [];
+        const content = Array.isArray(payload.content)
+          ? payload.content.map(normalizePost)
+          : [];
 
         setError(false);
         setTotalPosts(payload.totalElements ?? 0);
@@ -183,7 +192,7 @@ export default function App() {
       if (view.kind === "create") {
         
         if (typeof data !== "number" && data && typeof data === "object") {
-          const savedPost = { ...data, id: String(data.id) };
+          const savedPost = normalizePost(data as Post);
           setError(false);
           setPosts(prevPosts => [savedPost as Post, ...prevPosts]);
         }
@@ -194,7 +203,7 @@ export default function App() {
         if (typeof data !== "number" && data && typeof data === "object") {
           
           // convert id to String in data
-          const savedPost = { ...data, id: String(data.id)}
+          const savedPost = normalizePost(data as Post);
           
           setPosts(prevPosts => [...prevPosts.map(post => post.id === savedPost.id ? savedPost as Post : post)]);
           setError(false);
@@ -286,7 +295,7 @@ export default function App() {
     (view.kind === "read" || view.kind === "edit")
       ? posts!.find((p) => p?.id === view.id) ?? null
       : null;
-  
+    
   useEffect(() => {
    
     readPosts(page); 
