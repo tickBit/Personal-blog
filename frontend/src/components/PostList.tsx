@@ -1,6 +1,7 @@
 import { PAGE_SIZE } from "@/consts/post";
 import { Post } from "../types";
 import { emojiList } from "@/consts/emoji";
+import { useEffect } from "react";
 
 interface Props {
   posts: Post[];
@@ -20,8 +21,12 @@ export default function PostList({
   onRead,
 }: Props) {
   const totalPages = Math.ceil(totalElements / 5);
-  
-  if (isLoading && posts.length === 0) {
+
+  useEffect(() => {
+
+  }, [isLoading, posts]);
+    
+  if (posts && isLoading && posts.length === 0) {
     return (
       <div className="pt-20 text-center" role="status" aria-live="polite">
         <p
@@ -33,7 +38,7 @@ export default function PostList({
       </div>
     );
   }
-
+  
   if (posts.length === 0) {
     return (
       <div className="pt-20 text-center">
@@ -49,8 +54,19 @@ export default function PostList({
 
   return (
     <div className="pt-10">
+      {isLoading && (
+        <div className="mb-6 text-center" role="status" aria-live="polite">
+          <p
+            className="text-[var(--muted-foreground)] text-sm"
+            style={{ fontFamily: "var(--font-mono)" }}
+          >
+            Loading posts...
+          </p>
+        </div>
+      )}
+      <div className="mb-6 text-right">
       <ol className="divide-y divide-[var(--border)]">
-        {posts.map((post, i) => (
+        {!isLoading && posts && posts.map((post, i) => (
           <PostRow
             key={post.slug}
             post={post}
@@ -90,6 +106,7 @@ export default function PostList({
           </button>
         </nav>
       )}
+      </div>
     </div>
   );
 }
