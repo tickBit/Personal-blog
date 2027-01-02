@@ -100,7 +100,7 @@ export default function PostReader({
     if (typeof values === 'object') {
       const response = await onSetAmountEmoji(post.id, selectedEmoji!, values[selectedEmoji!]);
       
-      // if server here returns 200 OK, it's truth enough for
+      // if server here returns 200 OK, it's true enough for
       // the frontend to set the new emoji alpha values... 
       if (response === 200) {
         setUpdateemojis(true);
@@ -154,9 +154,9 @@ export default function PostReader({
           <>
             <span className="text-[var(--border)]">·</span>
             <div className="flex gap-2">
-              {post.tags.map((tag) => (
+                {post.tags.map((tag, index) => (
                 <span
-                  key={tag}
+                  key={`${tag}-${index}`}
                   className="border border-[var(--border)] px-2 py-0.5"
                 >
                   {tag}
