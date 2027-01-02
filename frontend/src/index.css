@@ -96,6 +96,9 @@ body {
 .prose h1, .prose h2, .prose h3 {
   font-family: var(--font-serif);
 }
+.prose {
+  overflow-wrap: anywhere;
+}
 .prose p {
   font-family: var(--font-body);
   line-height: 1.8;
